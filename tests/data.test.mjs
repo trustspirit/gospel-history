@@ -30,3 +30,11 @@ test('Christ appears once in the NT and once in the Book of Mormon', () => {
 test('Lehi and Mulek link to the Book of Mormon section', () => {
   for (const id of ['lehi', 'mulek']) assert.equal(PEOPLE.find((p) => p.id === id)?.link, 'bom');
 });
+
+test('world history: every era has at least two events, Korea at least six', () => {
+  for (const era of ERAS) {
+    assert.ok(WORLD.filter((w) => w.era === era.id).length >= 2, `era ${era.id}`);
+  }
+  assert.ok(WORLD.filter((w) => w.region === 'korea').length >= 6);
+  assert.ok(WORLD.filter((w) => w.era === 'apostasy').length >= 5);
+});
