@@ -175,7 +175,7 @@ export const STATS = {
     ],
   },
   'russell-m-nelson': {
-    asOf: 2024, membership: 17509781, templesOperating: 208, templesAnnounced: 200, missionaries: 74127,
+    asOf: 2024, membership: 17509781, templesOperating: 194, templesAnnounced: 200, missionaries: 74127,
     missions: 450, stakes: 3608, wardsBranches: 31676,
     notes: [
       '재임 7년 동안 200개 성전을 발표했다.',
@@ -188,7 +188,7 @@ export const STATS = {
     ],
   },
   'dallin-h-oaks': {
-    asOf: 2025, membership: 17887212, templesOperating: 231, templesAnnounced: 3, missionaries: 78596,
+    asOf: 2025, membership: 17887212, templesOperating: 204, templesAnnounced: 3, missionaries: 78596,
     missions: 451, stakes: 3695, wardsBranches: 32046,
     notes: ['취임 첫 1년 동안 13개 성전이 헌납되었다.'],
     sources: [

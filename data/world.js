@@ -8,7 +8,7 @@ export const WORLD = [
   { id: 'w-hammurabi', era: 'patriarchs', year: -1754, approx: true, region: 'neareast', text: '바벨론의 함무라비 법전' },
 
   // 출애굽 시대
-  { id: 'w-shang', era: 'exodus', year: -1600, approx: true, region: 'asia', text: '중국 상(商)나라, 갑골문자 사용' },
+  { id: 'w-shang', era: 'exodus', year: -1600, approx: true, region: 'asia', text: '중국 상(商)나라 건국' },
   { id: 'w-new-kingdom', era: 'exodus', year: -1550, approx: true, region: 'neareast', text: '이집트 신왕국 시작, 국력이 절정에 이름' },
   { id: 'w-bronze-korea', era: 'exodus', year: -1500, approx: true, region: 'korea', text: '한반도에 청동기 문화가 퍼지기 시작' },
 

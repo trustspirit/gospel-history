@@ -51,7 +51,7 @@ export function createStatsPanel(root, reduced) {
   let prev = null;
   return {
     show(president, s) {
-      title.textContent = `교회 현황 · ${president.name} 회장 재임 말${s.asOf ? ` (${s.asOf}년)` : ''}`;
+      title.textContent = `교회 현황 · ${president.name} 회장${s.asOf ? ` · ${s.asOf}년 말` : ''}`;
       for (const key of Object.keys(cells)) countTo(cells[key], prev?.[key] ?? null, s[key], reduced, key === 'membership');
       prev = s;
     },
@@ -61,7 +61,7 @@ export function createStatsPanel(root, reduced) {
 // Sheet section for a president.
 export function statsSection(s, { onRegions } = {}) {
   const wrap = node('section', 'ss');
-  wrap.append(node('h3', 'ss-title', `재임 말 교회 현황${s.asOf ? ` · ${s.asOf}년` : ''}`));
+  wrap.append(node('h3', 'ss-title', `교회 현황${s.asOf ? ` · ${s.asOf}년 말 기준` : ''}`));
   const dl = node('dl', 'ss-grid');
   for (const [key, label] of FIELDS) {
     if (s[key] === undefined) continue;
@@ -81,7 +81,7 @@ export function statsSection(s, { onRegions } = {}) {
     b.addEventListener('click', onRegions);
     wrap.append(b);
   }
-  wrap.append(node('p', 'ss-foot', '운영 성전 수는 교회의 공식 성전 번호 기준입니다(커틀랜드·나부 초기 성전 제외). 1977년 이전 전임 선교사 수는 공식 집계가 없어 비워 두었습니다.'));
+  wrap.append(node('p', 'ss-foot', '숫자는 대체로 회장이 별세한 해의 연말 통계라 후임 회장 초기 몇 달이 섞일 수 있습니다(성전 수는 일부 별세 시점 기준). 초기 커틀랜드·나부 성전은 교회 공식 성전 번호에 따라 세지 않았습니다. 1977년 이전 전임 선교사 수는 공식 집계가 없어 비워 두었습니다.'));
   if (s.sources?.length) wrap.append(sourceList(s.sources));
   return wrap;
 }
