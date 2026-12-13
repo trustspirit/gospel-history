@@ -244,12 +244,12 @@ const BOM = [
     refs: [s('bofm/moro/10', '모로나이서 10:3–5'), s('pgp/js-h/1', '조셉 스미스—역사 1:30–35')] },
   // Dates follow the chapter headings of the Book of Mormon ("about ... B.C.").
   // The Jaredites: scripture gives no years, so they are placed (from) without a date shown (dateLabel).
-  { id: 'brother-of-jared', name: '야렛의 형제', era: 'patriarchs', role: 'prophet', lane: 'jaredite', from: -2200, approx: true, dateLabel: '바벨탑 시대 (연대 미상)',
+  { id: 'brother-of-jared', name: '야렛의 형제', era: 'patriarchs', role: 'prophet', lane: 'jaredite', from: -2200, approx: true, dateLabel: '바벨탑 때 · 연대 미상',
     summary: '바벨탑에서 언어가 혼란해질 때 기도하여 가족과 친구들의 언어가 혼란되지 않게 했고, 백성을 약속의 땅으로 이끌었습니다. 큰 믿음으로 주의 손가락과 영의 몸을 보았습니다.',
     refs: [s('bofm/ether/1', '이더서 1:33–43'), s('bofm/ether/3', '이더서 3장')] },
-  { id: 'ether', name: '이더', era: 'divided', role: 'prophet', lane: 'jaredite', from: -610, approx: true, dateLabel: '야렛인의 마지막 때 (연대 미상)',
-    summary: '야렛인의 마지막 선지자입니다. 백성이 회개하지 않아 멸망하는 것을 보며 기록을 남겼고, 모로나이가 그 기록을 요약했습니다(이더서).',
-    refs: [s('bofm/ether/12', '이더서 12:1–5'), s('bofm/ether/15', '이더서 15:33–34')] },
+  { id: 'ether', name: '이더', era: 'divided', role: 'prophet', lane: 'jaredite', from: -610, approx: true, dateLabel: '연대 미상 · 리하이와 뮬레크 무렵',
+    summary: '야렛인의 마지막 선지자입니다. 백성이 회개하지 않아 멸망하는 것을 보며 기록을 남겼고, 모로나이가 그 기록을 요약했습니다(이더서). 경전에 연도는 없지만, 마지막 왕 코리앤투머가 뮬레크와 함께 온 백성에게 발견되었으므로(옴나이서 1:21) 야렛인의 끝은 리하이 일행과 뮬레크 일행이 미대륙에 온 무렵입니다.',
+    refs: [s('bofm/ether/12', '이더서 12:1–5'), s('bofm/ether/13', '이더서 13:20–21'), s('bofm/omni/1', '옴나이서 1:20–22')] },
   { id: 'gidgiddoni', short: '기드긷도나이', name: '기드긷도나이와 레이코니우스', era: 'bom', role: 'prophet', lane: 'bom', from: 16, approx: true,
     summary: '대장 기드긷도나이와 대판사 레이코니우스는 둘 다 선지자였습니다. 백성을 한곳에 모아 개다이앤톤 도적들에게서 지켰습니다.',
     refs: [s('bofm/3-ne/3', '제3니파이 3:12–26')] },
