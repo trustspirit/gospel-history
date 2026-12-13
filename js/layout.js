@@ -51,13 +51,14 @@ export function layoutMap(eras, people, opts = {}) {
       const startsBranch = p.lane in BRANCHES && !placed.has(p.lane) && !BRANCHES[p.lane].from.startsWith('zone:');
       // a side lane coming back in a later era (the gathering of Israel) gets a row to itself
       const reenters = SIDE.has(p.lane) && placed.has(p.lane) && !inZone.has(p.lane);
-      const fits = row && !row.solo && !row.lanes.has(p.lane) && Math.abs(placeYear(p) - row.year) <= o.sameRowYears && !startsBranch && !reenters;
+      const col = p.lane === 'judah' ? 'main' : p.lane; // judah runs on the main column
+      const fits = row && !row.solo && !row.lanes.has(col) && Math.abs(placeYear(p) - row.year) <= o.sameRowYears && !startsBranch && !reenters;
       if (!fits) {
         if (row) y += o.row;
         row = { year: placeYear(p), lanes: new Set(), solo: reenters };
       }
       inZone.add(p.lane);
-      row.lanes.add(p.lane);
+      row.lanes.add(col);
       placed.add(p.lane);
       stations.push({ id: p.id, p, lane: p.lane, zone: era.id, x: x[p.lane], y });
     }

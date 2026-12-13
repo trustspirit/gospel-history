@@ -97,14 +97,20 @@ export function renderMap(root, L, eras) {
   root.style.height = `${L.height}px`;
   root.style.setProperty('--main-x', `${L.x.main}px`);
 
-  const zones = L.zones.map((z, i) => h('section', {
-    class: `zone ${i % 2 ? 'zone-alt' : ''} zone-${z.era.layout}`, id: z.id, 'data-zone': z.id,
+  // A child era (exile, within the divided-kingdom band) shares its parent's background.
+  let band = -1;
+  const alt = Object.fromEntries(L.zones.map((z) => [z.id, (z.era.parent ? band : ++band) % 2 === 1]));
+  const eraName = Object.fromEntries(eras.map((e) => [e.id, e.name]));
+  const zones = L.zones.map((z) => h('section', {
+    class: `zone ${alt[z.id] ? 'zone-alt' : ''} ${z.era.parent ? 'zone-child' : ''} zone-${z.era.layout}`, id: z.id, 'data-zone': z.id,
     style: `top:${z.y0}px;height:${z.y1 - z.y0}px;--ink:${z.era.ink}`, 'aria-label': z.era.name,
   },
   h('div', { class: 'zone-head', style: `left:${L.x.main + 22}px` },
+    z.era.parent ? h('p', { class: 'zone-parent' }, `${eraName[z.era.parent]} · 후기`) : null,
     h('p', { class: 'zone-range' }, formatRange(z.era.from, z.era.to, z.era.approx)),
     h('h2', { class: 'zone-name' }, z.era.name),
-    h('p', { class: 'zone-intro' }, z.era.intro))));
+    h('p', { class: 'zone-intro' }, z.era.intro),
+    z.era.overlap ? h('p', { class: 'zone-overlap' }, z.era.overlap) : null)));
 
   const svg = s('svg', { class: 'lines', width: L.width, height: L.height, viewBox: `0 0 ${L.width} ${L.height}`, 'aria-hidden': 'true' });
   const defs = s('defs');
@@ -132,7 +138,7 @@ export function renderMap(root, L, eras) {
   svg.append(ghost, live);
 
   const eraInk = Object.fromEntries(eras.map((e) => [e.id, e.ink]));
-  const zoneBg = Object.fromEntries(L.zones.map((z, i) => [z.id, i % 2 ? '#f6f6f6' : '#ffffff']));
+  const zoneBg = Object.fromEntries(L.zones.map((z) => [z.id, alt[z.id] ? '#f6f6f6' : '#ffffff']));
   const stations = L.stations.map((x) => {
     const p = x.p;
     const color = p.lane === 'israel' ? ISRAEL_INK : p.lane === 'babylon' && p.from > -539 ? PERSIA_INK : eraInk[p.lane === 'bom' ? 'bom' : x.zone];

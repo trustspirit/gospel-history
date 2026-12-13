@@ -102,3 +102,13 @@ test('the kingdom splits before Rehoboam: Rehoboam (Judah) and Jeroboam (Israel)
   const by = Object.fromEntries(L.stations.map((s) => [s.id, s]));
   assert.equal(by.rehoboam.y, by['jeroboam-1'].y);
 });
+
+test('reading the map top to bottom is chronological (by placement year)', () => {
+  const L = layoutMap(ERAS, PEOPLE, { width: 390 });
+  const s = [...L.stations].sort((a, b) => a.y - b.y);
+  let prev = s[0];
+  for (const x of s.slice(1)) {
+    assert.ok(placeYear(x.p) >= placeYear(prev.p) || x.y === prev.y, `${x.id} (${placeYear(x.p)}) sits below ${prev.id} (${placeYear(prev.p)})`);
+    if (placeYear(x.p) > placeYear(prev.p)) prev = x;
+  }
+});

@@ -16,7 +16,9 @@ export const ERAS = [
   { id: 'divided', name: '분열된 왕국 시대', group: 'ot', from: -975, to: -586, approx: true, layout: 'split',
     color: '#dde3ea', ink: '#123f6b',
     intro: '왕국은 남쪽 유다와 북쪽 이스라엘로 갈라졌습니다. 선지자들이 두 나라에 회개를 외쳤습니다.' },
-  { id: 'exile', name: '바벨론 포로와 귀환', group: 'ot', from: -605, to: -400, approx: true, layout: 'single',
+  // parent: shown as the later part of the divided-kingdom era (one band in the Church's chart); overlap: years shared with it
+  { id: 'exile', name: '바벨론 포로와 귀환', group: 'ot', from: -597, to: -400, approx: true, layout: 'single', parent: 'divided',
+    overlap: '주전 597–586년은 유다 왕국의 마지막 때와 겹칩니다. 586년 이후에는 왕국이 없었고, 돌아온 유다는 바사의 한 지방이었습니다.',
     color: '#f0ddd2', ink: '#d2401c',
     intro: '유다는 바벨론에 사로잡혀 갔다가, 바사(페르시아) 시대에 예루살렘으로 돌아와 성전을 다시 지었습니다.' },
   { id: 'intertestament', name: '신구약 중간기', group: 'ot', from: -400, to: -5, approx: true, layout: 'compressed',
