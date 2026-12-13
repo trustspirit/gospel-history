@@ -13,7 +13,9 @@ export default () => {
     return out;
   };
   const owners = [];
-  document.querySelectorAll('#map .st').forEach((el) => owners.push({ id: 'st:' + el.dataset.id, rects: textRects(el.querySelector('.st-label')), mark: el.querySelector('.st-mark') }));
+  const boxes = (els) => [...els].map((e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top + scrollY, r: b.right, b: b.bottom + scrollY }; });
+  // station names are measured as boxes so CSS-generated text (the ' ›' hint) is included
+  document.querySelectorAll('#map .st').forEach((el) => owners.push({ id: 'st:' + el.dataset.id, rects: boxes(el.querySelectorAll('.st-name, .st-date')), mark: el.querySelector('.st-mark') }));
   document.querySelectorAll('#map .zone-head').forEach((el) => owners.push({ id: 'zone:' + el.parentElement.id, rects: textRects(el) }));
   document.querySelectorAll('#map .map-note').forEach((el, i) => owners.push({ id: 'note:' + el.textContent.slice(0, 12), rects: textRects(el) }));
 

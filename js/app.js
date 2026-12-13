@@ -111,9 +111,25 @@ document.fonts?.addEventListener?.('loadingdone', () => { builtFor = 0; build();
 let resizeTimer;
 addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { build(); time.update(); }, 150); });
 
+// One-time hint that names are tappable: shown when the playhead first enters the map.
+const coach = document.getElementById('coach');
+const COACH_KEY = 'coach-tap-seen';
+const seen = () => { try { return localStorage.getItem(COACH_KEY) === '1'; } catch { return false; } };
+const dismissCoach = () => { coach.hidden = true; try { localStorage.setItem(COACH_KEY, '1'); } catch { /* private mode */ } };
+coach.querySelector('.coach-close').addEventListener('click', dismissCoach);
+if (!seen()) {
+  const watch = () => {
+    if (seen() || !time.isInMap()) return;
+    coach.hidden = false;
+    removeEventListener('scroll', watch);
+  };
+  addEventListener('scroll', watch, { passive: true });
+  watch();
+}
+
 mapEl.addEventListener('click', (e) => {
   const st = e.target.closest('.st');
-  if (st) { time.stop(); sheet.open(st.dataset.id); }
+  if (st) { time.stop(); dismissCoach(); sheet.open(st.dataset.id); }
 });
 
 function goHash(smooth) {

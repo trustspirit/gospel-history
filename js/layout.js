@@ -71,7 +71,11 @@ export function layoutMap(eras, people, opts = {}) {
   for (const s of stations) {
     if (s.lane === 'bom') s.labelMax = x.main - x.bom - 17 - 21; // label starts 17px right of its mark; stay clear of wide main-line marks
     else if (SIDE.has(s.lane)) s.labelMax = o.width - x.side - PAD - 6;
-    else s.labelMax = (sideActive(s.y) ? x.side : o.width) - x.main - PAD * 2;
+    else {
+      // an event capsule on the side lane in the same row reaches further left than a round mark
+      const wideNeighbour = stations.some((n) => SIDE.has(n.lane) && n.y === s.y && n.p.role === 'event');
+      s.labelMax = (sideActive(s.y) ? x.side : o.width) - x.main - PAD * 2 - (wideNeighbour ? 12 : 0);
+    }
   }
 
   // Year ↔ y anchors: stations plus zone edges, kept strictly increasing in both.
