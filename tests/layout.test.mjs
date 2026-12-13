@@ -112,3 +112,9 @@ test('reading the map top to bottom is chronological (by placement year)', () =>
     if (placeYear(x.p) > placeYear(prev.p)) prev = x;
   }
 });
+
+test('a branch station never shares the row where its branch rejoins (Esther stays on the Persia line)', () => {
+  const L = layoutMap(ERAS, PEOPLE, { width: 390 });
+  const by = Object.fromEntries(L.stations.map((s) => [s.id, s]));
+  assert.ok(by.esther.y < by.ezra.y);
+});

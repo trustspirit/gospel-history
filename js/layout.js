@@ -7,7 +7,7 @@ const SIDE = new Set(['israel', 'babylon']);
 // Where branch lines leave and rejoin the main line.
 export const BRANCHES = {
   israel: { from: 'zone:divided', to: 'ten-tribes' },
-  babylon: { from: 'captivity', to: 'nehemiah' }, // returns: Zerubbabel (537), Ezra (458), Nehemiah (445)
+  babylon: { from: 'captivity', to: 'ezra' }, // two returns, both under Persia, as in the Church's chart: the 530s and the mid-400s
   bom: { from: 'lehi', to: 'plates' },
 };
 
@@ -37,6 +37,8 @@ export function layoutMap(eras, people, opts = {}) {
   const placed = new Set(); // lanes that already have a station
   let y = o.top;
 
+  // On phones the Book of Mormon column is narrow and its labels wrap: give those rows more room.
+  const rowStep = (r) => o.row + (r?.lanes.has('bom') && o.width < 420 ? 18 : 0);
   const headOf = (id) => Math.max(o.head, o.heads?.[id] ?? 0);
   for (const era of zonesEras) {
     const y0 = y;
@@ -51,10 +53,12 @@ export function layoutMap(eras, people, opts = {}) {
       const startsBranch = p.lane in BRANCHES && !placed.has(p.lane) && !BRANCHES[p.lane].from.startsWith('zone:');
       // a side lane coming back in a later era (the gathering of Israel) gets a row to itself
       const reenters = SIDE.has(p.lane) && placed.has(p.lane) && !inZone.has(p.lane);
+      // where a branch rejoins, its line turns back above this station: nothing of the branch may share its row
+      const rejoins = Object.entries(BRANCHES).some(([lane, b]) => b.to === p.id && p.lane !== lane);
       const col = p.lane === 'judah' ? 'main' : p.lane; // judah runs on the main column
-      const fits = row && !row.solo && !row.lanes.has(col) && Math.abs(placeYear(p) - row.year) <= o.sameRowYears && !startsBranch && !reenters;
+      const fits = row && !row.solo && !row.lanes.has(col) && Math.abs(placeYear(p) - row.year) <= o.sameRowYears && !startsBranch && !reenters && !rejoins;
       if (!fits) {
-        if (row) y += o.row;
+        if (row) y += rowStep(row);
         row = { year: placeYear(p), lanes: new Set(), solo: reenters };
       }
       inZone.add(p.lane);
@@ -62,7 +66,7 @@ export function layoutMap(eras, people, opts = {}) {
       placed.add(p.lane);
       stations.push({ id: p.id, p, lane: p.lane, zone: era.id, x: x[p.lane], y });
     }
-    y = items.length ? y + o.row : Math.max(y, y0 + headOf(era.id) + o.empty);
+    y = items.length ? y + rowStep(row) : Math.max(y, y0 + headOf(era.id) + o.empty);
     zones.push({ id: era.id, era, y0, y1: y, head: headOf(era.id) });
   }
   const height = y + o.bottom;

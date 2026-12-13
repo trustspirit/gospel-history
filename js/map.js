@@ -68,7 +68,7 @@ export function linePaths(L, eras) {
   const fall = st['captivity-586'];
   const persiaY = fall && ret ? Math.round((fall.y + ret.y) / 2) : null;
   if (persiaY) {
-    out.push({ id: 'babylon', d: `M${main} ${bab.y0} V${out0} H${side - 16} q16 0 16 16 V${persiaY}`, color: ink.exile, w: 8 });
+    out.push({ id: 'babylon', d: `M${main} ${bab.y0} V${out0} H${side - 16} q16 0 16 16 V${persiaY}`, color: ink.exile, w: 8, arrow: true }); // Babylon flows into Persia
     out.push({ id: 'persia', d: `M${side} ${persiaY} V${back - 16} q0 16 -16 16 H${main + 10}`, color: PERSIA_INK, w: 8, arrow: true });
   } else {
     out.push({ id: 'babylon', d: `M${main} ${bab.y0} V${out0} H${side - 16} q16 0 16 16 V${back - 16} q0 16 -16 16 H${main + 10}`, color: ink.exile, w: 8, arrow: true });
@@ -76,8 +76,6 @@ export function linePaths(L, eras) {
   L.persiaY = persiaY;
   // 586 BC: the rest of Judah is carried into Babylon (arrow into the loop, just above the fall-of-Jerusalem label)
   if (fall) out.push({ id: 'babylon-586', d: `M${main + 10} ${fall.y - LBL - 6} H${side - 12}`, color: ink.exile, w: 6, arrow: true });
-  const ezra = st.ezra;
-  if (ezra) out.push({ id: 'persia-ezra', d: `M${side} ${ezra.y - LBL} H${main + 10}`, color: persiaY ? PERSIA_INK : ink.exile, w: 6, arrow: true });
   if (ret) out.push({ id: 'babylon-return', d: `M${side} ${ret.y - LBL} H${main + 10}`, color: persiaY ? PERSIA_INK : ink.exile, w: 6, arrow: true });
 
   // Book of Mormon: branches left at Lehi, runs to Moroni, then a buried-record dashed line to 1827.
