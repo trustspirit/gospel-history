@@ -33,7 +33,7 @@ export function ticksFrom(events, people) {
   for (const [owner, list] of Object.entries(events)) {
     const p = byId.get(owner);
     if (!p || !TICK_ERAS.has(p.era) || p.role !== 'prophet' || p.lane !== 'main') continue;
-    list.forEach(([year, text, opts], i) => { if (year != null && !opts?.station) out.push({ id: `${owner}:${i}`, owner, era: p.era, year, text }); });
+    list.forEach(([year, text, opts], i) => { if (year != null && !opts?.station) out.push({ id: `${owner}:${i}`, owner, era: p.era, year, text, refs: opts?.refs ?? [] }); });
   }
   return out.sort((a, b) => a.year - b.year);
 }

@@ -147,7 +147,7 @@ mapEl.addEventListener('click', (e) => {
   const st = e.target.closest('.st');
   if (st) { time.stop(); dismissCoach(); sheet.open(st.dataset.id); }
   const tk = e.target.closest('.tk');
-  if (tk) { time.stop(); dismissCoach(); sheet.open(tk.dataset.owner); }
+  if (tk) { time.stop(); dismissCoach(); if (!tk.href) sheet.open(tk.dataset.owner); } // linked ticks open their source
 });
 
 function goHash(smooth) {

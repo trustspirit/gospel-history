@@ -282,7 +282,10 @@ button { font: inherit; color: inherit; }
 }
 .tk-label { display: block; width: fit-content; background: var(--bg, #fff); padding-right: 2px; transition: color .35s; }
 .tk-year { margin-right: 5px; font: 500 10.5px/18px var(--mono); color: #c8c8c8; }
+.tk { text-decoration: none; }
 .tk:hover .tk-label { text-decoration: underline; text-underline-offset: 3px; }
+.tk-link .tk-label::after { content: '\00a0↗'; color: #c8c8c8; }
+.tk-link.is-reached .tk-label::after { color: var(--mute); }
 .tk.is-reached .tk-mark { border-color: var(--c); }
 .tk.is-reached .tk-label { color: #555; }
 .tk.is-reached .tk-year { color: var(--mute); }

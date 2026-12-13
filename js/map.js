@@ -175,14 +175,19 @@ export function renderMap(root, L, eras) {
       h('span', { class: 'st-date' }, personDate(p))));
   });
 
-  // Smaller events: a dot on the line and one short line of text; tapping opens the president they belong to.
-  const ticks = (L.ticks ?? []).map((t) => h('button', {
-    type: 'button', class: 'tk', 'data-id': t.id, 'data-owner': t.owner,
-    style: `left:${t.x}px;top:${t.y}px;--c:${eraInk[t.zone]};--bg:${zoneBg[t.zone]};--label-max:${Math.max(40, t.labelMax)}px`,
-    'aria-label': `${t.year}년, ${t.text}`,
-  },
-  h('span', { class: 'tk-mark', 'aria-hidden': 'true' }),
-  h('span', { class: 'tk-label', 'aria-hidden': 'true' }, h('span', { class: 'tk-year' }, String(t.year)), t.text)));
+  // Smaller events: a dot on the line and one short line of text. A tick with sources links straight to the first
+  // (scripture first) in a new tab; one without opens the president it belongs to.
+  const ticks = (L.ticks ?? []).map((t) => {
+    const link = t.refs?.[0];
+    return h(link ? 'a' : 'button', {
+      ...(link ? { href: link.url, target: '_blank', rel: 'noopener' } : { type: 'button' }),
+      class: `tk${link ? ' tk-link' : ''}`, 'data-id': t.id, 'data-owner': t.owner,
+      style: `left:${t.x}px;top:${t.y}px;--c:${eraInk[t.zone]};--bg:${zoneBg[t.zone]};--label-max:${Math.max(40, t.labelMax)}px`,
+      'aria-label': `${t.year}년, ${t.text}${link ? ` — ${link.label} (새 탭)` : ''}`,
+    },
+    h('span', { class: 'tk-mark', 'aria-hidden': 'true' }),
+    h('span', { class: 'tk-label', 'aria-hidden': 'true' }, h('span', { class: 'tk-year' }, String(t.year)), t.text));
+  });
 
   const notes = [
     ...(L.spans.gather ? [note(L.width - 6, L.spans.gather.y0 + 4, '흩어진 지파 ↓', 'tag-left', ISRAEL_INK)] : []),
