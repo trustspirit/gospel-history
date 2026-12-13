@@ -149,6 +149,7 @@ test('ticks: dated events of Restoration presidents, minus those the map already
   }
   assert.ok(ticks.some((t) => t.text.includes('지혜의 말씀')));
   assert.ok(!ticks.some((t) => t.text === '교회 조직'), 'shown as a station already');
+  assert.ok(!ticks.some((t) => t.text === '로건 성전 헌납'), 'kept off the map on purpose');
   const wow = ticks.find((t) => t.text.includes('지혜의 말씀'));
   assert.ok(wow.refs[0].url.includes('dc/89'), 'a tick carries its sources, scripture first');
   for (const list of Object.values(EVENTS)) for (const [, , opts] of list) if (opts?.station) assert.ok(ids.has(opts.station), opts.station);
