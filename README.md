@@ -1,12 +1,29 @@
-# 선지자의 계보
+# Prophets Timeline (선지자의 계보)
 
-아담에서 오늘의 선지자까지, 구약·신약·몰몬경·현대의 선지자들을 같은 시대의 세계사와 함께 따라가는 노선도입니다. 와드 회원들의 공부를 돕기 위해 개인적으로 만든 자료이며 교회 공식 자료가 아닙니다.
+An interactive transit-map timeline of prophets from Adam to today — Old Testament, New Testament, Book of Mormon and the Restoration — shown alongside world history from the same period. The interface is in Korean.
 
-- 화면 가운데 빨간 선이 "지금 연도"입니다. 아래로 내리거나 ▶ 재생을 누르면 시간이 흐릅니다.
-- 역(인물)을 누르면 설명, 주요 사건, 경전 구절, (회장의 경우) 교회 통계가 나옵니다.
+This is a personal study aid made for ward members of The Church of Jesus Christ of Latter-day Saints. It is not an official Church resource.
 
-## 내용 수정
-내용은 `data/` 폴더에만 있습니다: `people.js`(인물), `events.js`(주요 사건), `world.js`(세계사), `stats.js`(교회 통계), `eras.js`(시대).
-수정 후 `npm test`로 데이터 검증을 실행하세요. `node scripts/export-review.mjs` 는 전체 내용을 검토용 `review.md` 로 뽑습니다.
+**Live site:** https://trustspirit.github.io/gospel-history/
 
-빌드 도구 없이 정적 파일로 동작하며 GitHub Pages로 배포됩니다.
+## How it works
+- The red line in the middle of the screen marks the current year. Scroll down, drag the slider, or press ▶ to let time flow.
+- Lines branch and rejoin like a subway map: the divided kingdom, the Babylonian exile, and the Book of Mormon line that leaves with Lehi and returns with the gold plates in 1827.
+- Tap a station (person) for a summary, key events, scripture links and, for Church presidents, Church statistics. A regional statistics table is available in the modern era.
+- On phones the bottom dock shows world events from the same years; on wide screens they sit beside the map, aligned by year.
+
+## Editing content
+All content lives in `data/`:
+
+| File | Contents |
+|---|---|
+| `eras.js` | Eras and line colours |
+| `people.js` | People and events on the map |
+| `events.js` | Key events per person |
+| `world.js` | World history |
+| `stats.js` | Church statistics by president and by region (with sources) |
+
+After editing, run `npm test` to validate the data. `node scripts/export-review.mjs` writes every name, date and summary to `review.md` for proofreading.
+
+## Development
+No build step: static HTML, CSS and ES modules. Serve the folder with any static server (e.g. `python3 -m http.server`). In the browser console, `(await import('/tests/browser/overlap-check.js')).default()` reports any label that collides with a line or other text. The site is deployed with GitHub Pages from `main`.
