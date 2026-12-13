@@ -1,0 +1,110 @@
+// Pure layout for the transit-map view: where every station, zone and line sits.
+// Time runs downward. Lanes (columns): bom | main(=judah) | side(=israel, babylon).
+
+const LANE_ORDER = { main: 0, judah: 0, bom: 1, israel: 2, babylon: 2 };
+const SIDE = new Set(['israel', 'babylon']);
+
+// Where branch lines leave and rejoin the main line.
+export const BRANCHES = {
+  israel: { from: 'zone:divided', to: 'ten-tribes' },
+  babylon: { from: 'captivity', to: 'ezra' },
+  bom: { from: 'lehi', to: 'plates' },
+};
+
+export function laneX(width) {
+  const side = Math.round(width * 0.68);
+  const main = Math.round(width * 0.34);
+  return { bom: Math.round(Math.max(18, width * 0.06)), main, judah: main, side, israel: side, babylon: side };
+}
+
+const DEFAULTS = { row: 64, head: 132, empty: 150, top: 24, bottom: 160, sameRowYears: 25 };
+
+export function layoutMap(eras, people, opts = {}) {
+  const o = { ...DEFAULTS, ...opts };
+  const x = laneX(o.width);
+  const zonesEras = eras.filter((e) => e.id !== 'bom');
+  const zoneOf = (p) => {
+    if (p.lane !== 'bom') return p.era;
+    return (zonesEras.find((e) => e.to >= p.from) ?? zonesEras.at(-1)).id;
+  };
+
+  const stations = [];
+  const zones = [];
+  const placed = new Set(); // lanes that already have a station
+  let y = o.top;
+
+  for (const era of zonesEras) {
+    const y0 = y;
+    y += o.head;
+    const items = people
+      .filter((p) => zoneOf(p) === era.id)
+      .sort((a, b) => a.from - b.from || LANE_ORDER[a.lane] - LANE_ORDER[b.lane]);
+    let row = null;
+    for (const p of items) {
+      const startsBranch = p.lane in BRANCHES && !placed.has(p.lane);
+      const fits = row && !row.lanes.has(p.lane) && Math.abs(p.from - row.year) <= o.sameRowYears && !startsBranch;
+      if (!fits) {
+        if (row) y += o.row;
+        row = { year: p.from, lanes: new Set() };
+      }
+      row.lanes.add(p.lane);
+      placed.add(p.lane);
+      stations.push({ id: p.id, p, lane: p.lane, zone: era.id, x: x[p.lane], y });
+    }
+    y = items.length ? y + o.row : Math.max(y, y0 + o.head + o.empty);
+    zones.push({ id: era.id, era, y0, y1: y });
+  }
+  const height = y + o.bottom;
+
+  // Branch spans (y ranges where a side/bom lane is drawn), used for label widths and drawing.
+  const byId = new Map(stations.map((s) => [s.id, s]));
+  const zoneById = new Map(zones.map((z) => [z.id, z]));
+  const pointY = (ref) => (ref.startsWith('zone:') ? zoneById.get(ref.slice(5)).y0 + o.head - o.row / 2 : byId.get(ref)?.y);
+  const spans = Object.fromEntries(Object.entries(BRANCHES).map(([lane, b]) => [lane, { y0: pointY(b.from), y1: pointY(b.to) }]));
+  const sideActive = (yy) => ['israel', 'babylon'].some((l) => spans[l].y0 != null && yy >= spans[l].y0 - o.row / 2 && yy <= spans[l].y1 + o.row / 2);
+
+  const PAD = 14;
+  for (const s of stations) {
+    if (s.lane === 'bom') s.labelMax = x.main - x.bom - PAD * 2;
+    else if (SIDE.has(s.lane)) s.labelMax = o.width - x.side - PAD - 6;
+    else s.labelMax = (sideActive(s.y) ? x.side : o.width) - x.main - PAD * 2;
+  }
+
+  // Year ↔ y anchors: stations plus zone edges, kept strictly increasing in both.
+  const raw = [
+    ...stations.map((s) => ({ year: s.p.from, y: s.y })),
+    ...zones.flatMap((z) => [{ year: z.era.from, y: z.y0 + o.head / 2 }, { year: z.era.to, y: z.y1 }]),
+  ].sort((a, b) => a.y - b.y || a.year - b.year);
+  const anchors = [];
+  for (const a of raw) {
+    const last = anchors.at(-1);
+    if (!last || (a.year > last.year && a.y > last.y)) anchors.push(a);
+  }
+
+  return { width: o.width, height, x, zones, stations, spans, anchors, row: o.row };
+}
+
+function interp(list, v, from, to) {
+  if (v <= list[0][from]) return list[0][to];
+  for (let i = 1; i < list.length; i++) {
+    const a = list[i - 1], b = list[i];
+    if (v <= b[from]) return a[to] + ((v - a[from]) / (b[from] - a[from])) * (b[to] - a[to]);
+  }
+  return list.at(-1)[to];
+}
+
+export const yearToY = (anchors, year) => interp(anchors, year, 'year', 'y');
+export const yToYear = (anchors, y) => Math.round(interp(anchors, y, 'y', 'year'));
+
+export function recentWorld(world, year, n = 3) {
+  return world.filter((w) => w.year <= year).sort((a, b) => b.year - a.year).slice(0, n);
+}
+
+// Put world events beside the map at the height of their year; push down to avoid overlap.
+export function placeWorld(world, anchors, gap) {
+  let floor = -Infinity;
+  return [...world]
+    .map((w) => ({ w, ideal: yearToY(anchors, w.year) }))
+    .sort((a, b) => a.ideal - b.ideal || a.w.year - b.w.year)
+    .map((p) => { const y = Math.max(p.ideal, floor); floor = y + gap; return { ...p, y }; });
+}

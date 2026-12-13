@@ -1,0 +1,77 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { layoutMap, yearToY, yToYear, recentWorld } from '../js/layout.js';
+import { ERAS } from '../data/eras.js';
+import { PEOPLE } from '../data/people.js';
+import { WORLD } from '../data/world.js';
+
+const map = layoutMap(ERAS, PEOPLE, { width: 360 });
+const st = (id) => map.stations.find((s) => s.id === id);
+
+test('every person becomes exactly one station', () => {
+  assert.equal(map.stations.length, PEOPLE.length);
+});
+
+test('lanes sit left to right: bom < main < side, judah on main', () => {
+  assert.ok(map.x.bom < map.x.main && map.x.main < map.x.side);
+  assert.equal(st('rehoboam').x, map.x.main);
+  assert.equal(st('elijah').x, map.x.side);
+  assert.equal(st('daniel').x, map.x.side);
+  assert.equal(st('nephi').x, map.x.bom);
+});
+
+test('time runs downward on every lane', () => {
+  for (const lane of ['main', 'judah', 'israel', 'babylon', 'bom']) {
+    const list = map.stations.filter((s) => s.lane === lane).sort((a, b) => a.p.from - b.p.from);
+    for (let i = 1; i < list.length; i++) assert.ok(list[i].y >= list[i - 1].y, `${lane}: ${list[i - 1].id} → ${list[i].id}`);
+  }
+});
+
+test('within a zone, lanes are aligned in time (eras overlap, e.g. divided/exile, so not globally)', () => {
+  for (const z of map.zones) {
+    const all = map.stations.filter((s) => s.zone === z.id).sort((a, b) => a.p.from - b.p.from);
+    for (let i = 1; i < all.length; i++) assert.ok(all[i].y >= all[i - 1].y, `${all[i - 1].id} → ${all[i].id}`);
+  }
+});
+
+test('branches start below their branch point', () => {
+  assert.ok(st('nephi').y > st('lehi').y);
+  assert.ok(st('daniel').y > st('captivity').y);
+});
+
+test('zones are the main-line eras, ordered and non-overlapping', () => {
+  assert.deepEqual(map.zones.map((z) => z.id), ERAS.filter((e) => e.id !== 'bom').map((e) => e.id));
+  for (let i = 1; i < map.zones.length; i++) assert.ok(map.zones[i].y0 >= map.zones[i - 1].y1);
+  assert.ok(map.height >= map.zones.at(-1).y1);
+});
+
+test('labels never run into an active lane on their right', () => {
+  assert.ok(st('rehoboam').labelMax <= map.x.side - map.x.main);
+  assert.ok(st('nephi').labelMax <= map.x.main - map.x.bom);
+  assert.ok(st('moses').labelMax > map.x.side - map.x.main, 'main labels use the full width when no side lane is active');
+});
+
+test('yearToY / yToYear are monotonic and round-trip at stations', () => {
+  let prev = -Infinity;
+  for (let y = -4000; y <= 2026; y += 37) { const v = yearToY(map.anchors, y); assert.ok(v >= prev); prev = v; }
+  for (const id of ['moses', 'david', 'malachi', 'brigham-young']) {
+    const s = st(id);
+    assert.ok(Math.abs(yToYear(map.anchors, s.y) - s.p.from) <= 1, id);
+  }
+});
+
+test('recentWorld returns the latest events up to a year, newest first', () => {
+  const r = recentWorld(WORLD, -1000, 2);
+  assert.equal(r.length, 2);
+  assert.ok(r.every((w) => w.year <= -1000));
+  assert.ok(r[0].year >= r[1].year);
+  assert.deepEqual(recentWorld(WORLD, -9999, 3), []);
+});
+
+test('placeWorld aligns events to their year without overlapping', async () => {
+  const { placeWorld } = await import('../js/layout.js');
+  const placed = placeWorld(WORLD, map.anchors, 56);
+  assert.equal(placed.length, WORLD.length);
+  for (let i = 1; i < placed.length; i++) assert.ok(placed[i].y - placed[i - 1].y >= 56, placed[i].w.id);
+  for (const p of placed) assert.ok(p.y >= p.ideal - 0.001, 'events are only pushed down, never up');
+});

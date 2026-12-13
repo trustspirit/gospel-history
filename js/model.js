@@ -22,7 +22,7 @@ export function formatRange(from, to, approx = false) {
 }
 
 export const ROLES = ['prophet', 'king', 'woman', 'apostle', 'christ', 'leader', 'event'];
-export const LANES = ['main', 'judah', 'israel'];
+export const LANES = ['main', 'judah', 'israel', 'babylon', 'bom'];
 export const REGIONS = ['neareast', 'europe', 'asia', 'korea', 'americas'];
 const GROUPS = ['ot', 'nt', 'bom', 'modern'];
 const LAYOUTS = ['single', 'split', 'compressed'];

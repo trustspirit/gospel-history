@@ -1,0 +1,87 @@
+import { ERAS } from '../data/eras.js';
+import { PEOPLE } from '../data/people.js';
+import { WORLD } from '../data/world.js';
+import { formatYear } from './model.js';
+import { layoutMap, placeWorld } from './layout.js';
+import { renderMap } from './map.js';
+import { mountTime } from './time.js';
+import { createSheet } from './sheet.js';
+
+const REGION = { neareast: '근동', europe: '유럽', asia: '아시아', korea: '한반도', americas: '아메리카' };
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wide = () => innerWidth >= 960;
+
+const mapEl = document.getElementById('map');
+const colEl = document.getElementById('world-col');
+const ui = {
+  bar: document.querySelector('.bar'),
+  year: document.querySelector('.bar-year'),
+  era: document.querySelector('.bar-era'),
+  links: [...document.querySelectorAll('.bar-nav a')],
+  world: document.getElementById('tt'),
+  slider: document.querySelector('.slider'),
+  play: document.querySelector('.play'),
+  start: document.querySelector('.start'),
+};
+
+const peopleById = Object.fromEntries(PEOPLE.map((p) => [p.id, p]));
+const erasById = Object.fromEntries(ERAS.map((e) => [e.id, e]));
+const sheet = createSheet(document.getElementById('sheet'), peopleById, erasById);
+
+let time = null;
+let builtFor = 0;
+
+function build() {
+  const width = wide() ? 620 : Math.min(mapEl.parentElement.clientWidth, 640);
+  if (width === builtFor) return;
+  builtFor = width;
+  const map = layoutMap(ERAS, PEOPLE, { width, head: wide() ? 160 : 196, row: wide() ? 66 : 64 });
+  const drawn = renderMap(mapEl, map, ERAS);
+
+  ui.worldItems = [];
+  if (wide()) {
+    colEl.style.height = `${map.height}px`;
+    colEl.replaceChildren(...placeWorld(WORLD, map.anchors, 58).map(({ w, y }) => {
+      const li = document.createElement('li');
+      li.className = 'wc';
+      li.dataset.region = w.region;
+      li.style.top = `${y}px`;
+      li.innerHTML = '<span class="wc-year"></span><span class="wc-region"></span><span class="wc-text"></span>';
+      li.children[0].textContent = formatYear(w.year, w.approx).replace('년', '');
+      li.children[1].textContent = REGION[w.region];
+      li.children[2].textContent = w.text;
+      ui.worldItems.push({ y, el: li });
+      return li;
+    }));
+  } else colEl.replaceChildren();
+
+  time?.destroy?.();
+  time = mountTime({ mapEl, map, drawn, world: WORLD, ui, reducedMotion });
+}
+
+build();
+let resizeTimer;
+addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { build(); time.update(); }, 150); });
+
+mapEl.addEventListener('click', (e) => {
+  const st = e.target.closest('.st');
+  if (st) { time.stop(); sheet.open(st.dataset.id); }
+});
+
+function goHash(smooth) {
+  const id = location.hash.slice(1);
+  if (id && (erasById[id])) time.jumpToZone(id, smooth);
+}
+ui.links.forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  history.replaceState(history.state, '', a.getAttribute('href'));
+  goHash(true);
+}));
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || a.closest('.bar-nav')) return;
+  e.preventDefault();
+  history.replaceState(history.state, '', a.getAttribute('href'));
+  goHash(true);
+});
+if (location.hash) requestAnimationFrame(() => goHash(false));

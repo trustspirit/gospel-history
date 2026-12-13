@@ -1,0 +1,71 @@
+// Person detail sheet. Opening pushes a history entry so the phone's back button closes it.
+import { formatRange } from './model.js';
+
+const ROLE = { prophet: '선지자', king: '왕', woman: '여성 인물', apostle: '사도', christ: '구주', leader: '지도자', event: '사건' };
+
+export function createSheet(root, peopleById, erasById) {
+  const body = root.querySelector('.sheet-body');
+  const panel = root.querySelector('.sheet-panel');
+  let opener = null;
+
+  function fill(p) {
+    const era = erasById[p.lane === 'bom' ? 'bom' : p.era];
+    root.style.setProperty('--c', p.lane === 'israel' ? '#3f9fd8' : era.ink);
+    root.classList.toggle('is-christ', p.role === 'christ');
+    body.replaceChildren();
+    const add = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; body.append(n); return n; };
+    add('p', 'sheet-meta', `${era.name} · ${ROLE[p.role]}`);
+    add('h2', 'sheet-title', p.name).id = 'sheet-title';
+    add('p', 'sheet-date', formatRange(p.from, p.to, p.approx));
+    if (p.image) { const img = add('img', 'sheet-image'); img.src = p.image; img.alt = ''; }
+    add('p', 'sheet-summary', p.summary);
+    if (p.refs.length) {
+      const ul = add('ul', 'sheet-refs');
+      for (const r of p.refs) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r.label;
+        li.append(a); ul.append(li);
+      }
+    }
+    if (p.link) {
+      const a = add('a', 'sheet-jump', '몰몬경 노선 따라가기 →');
+      a.href = `#${p.link}`;
+      a.addEventListener('click', () => close(false));
+    }
+  }
+
+  function open(id) {
+    const p = peopleById[id];
+    if (!p) return;
+    opener = document.activeElement;
+    fill(p);
+    root.hidden = false;
+    document.body.classList.add('sheet-open');
+    history.pushState({ sheet: id }, '');
+    requestAnimationFrame(() => panel.focus());
+  }
+
+  function close(viaHistory = true) {
+    if (root.hidden) return;
+    root.hidden = true;
+    document.body.classList.remove('sheet-open');
+    opener?.focus?.({ preventScroll: true });
+    if (viaHistory && history.state?.sheet) history.back();
+  }
+
+  root.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) close(); });
+  addEventListener('keydown', (e) => {
+    if (root.hidden) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'Tab') { // keep focus inside the sheet
+      const f = [...panel.querySelectorAll('a, button')];
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); }
+      else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  addEventListener('popstate', () => { if (!root.hidden) close(false); });
+
+  return { open, close };
+}
