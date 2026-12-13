@@ -123,8 +123,10 @@ button { font: inherit; color: inherit; }
 .map-note-tag { font: 600 12px/1 var(--mono); color: var(--c); background: #fff; padding: 3px 5px; border: 1.5px solid var(--c); translate: -50% 0; white-space: nowrap; }
 
 /* ---------- Playhead ---------- */
-.playhead { position: fixed; left: 0; right: 0; top: 50%; height: 0; border-top: 1.5px solid #e0301e; z-index: 5; pointer-events: none; }
-.playhead::before { content: '현재'; position: absolute; left: 6px; top: -9px; font: 600 11px/1 var(--mono); color: #fff; background: #e0301e; padding: 3px 5px; }
+.playhead { position: fixed; left: 0; width: 0; top: 50%; height: 0; border-top: 1.5px solid #e0301e; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .25s; }
+.playhead.is-on { opacity: 1; }
+.sheet-open .playhead { opacity: 0; }
+.playhead::before { content: '현재'; position: absolute; left: 0; top: -9px; font: 600 11px/1 var(--mono); color: #fff; background: #e0301e; padding: 3px 5px; }
 
 /* ---------- Aligned world column (wide screens) ---------- */
 .wc { position: absolute; left: 0; right: 0; display: grid; grid-template-columns: 74px 1fr; column-gap: 10px; translate: 0 -10px; font-size: 14px; line-height: 1.45; color: #b3b3b3; transition: color .35s; }

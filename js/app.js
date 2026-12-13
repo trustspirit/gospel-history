@@ -8,6 +8,7 @@ import { mountTime } from './time.js';
 import { createSheet } from './sheet.js';
 
 const REGION = { neareast: '근동', europe: '유럽', asia: '아시아', korea: '한반도', americas: '아메리카' };
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wide = () => innerWidth >= 960;
 
@@ -22,6 +23,7 @@ const ui = {
   slider: document.querySelector('.slider'),
   play: document.querySelector('.play'),
   start: document.querySelector('.start'),
+  playhead: document.querySelector('.playhead'),
 };
 
 const peopleById = Object.fromEntries(PEOPLE.map((p) => [p.id, p]));
