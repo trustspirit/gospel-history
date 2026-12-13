@@ -38,3 +38,16 @@ test('world history: every era has at least two events, Korea at least six', () 
   assert.ok(WORLD.filter((w) => w.region === 'korea').length >= 6);
   assert.ok(WORLD.filter((w) => w.era === 'apostasy').length >= 5);
 });
+
+test('key events: known people only, years ascending where given, short text', async () => {
+  const { EVENTS } = await import('../data/events.js');
+  const ids = new Set(PEOPLE.map((p) => p.id));
+  for (const [id, list] of Object.entries(EVENTS)) {
+    assert.ok(ids.has(id), `unknown person ${id}`);
+    const years = list.map(([y]) => y).filter((y) => y != null);
+    assert.deepEqual(years, [...years].sort((a, b) => a - b), `${id} years out of order`);
+    for (const [, text] of list) assert.ok(text.length > 0 && text.length <= 40, `${id}: ${text}`);
+  }
+  const presidents = PEOPLE.filter((p) => p.era === 'restoration' && p.role === 'prophet');
+  for (const p of presidents) assert.ok(EVENTS[p.id]?.length, `${p.id} has no events`);
+});

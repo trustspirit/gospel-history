@@ -7,9 +7,27 @@ import { renderMap } from './map.js';
 import { mountTime } from './time.js';
 import { createSheet } from './sheet.js';
 import { createStatsPanel, statsSection, regionSection } from './stats.js';
+import { EVENTS } from '../data/events.js';
 
 // Statistics are optional: the map still works if the file is missing.
 const { STATS = {}, REGIONS = null } = await import('../data/stats.js').catch(() => ({}));
+function eventsSection(list) {
+  const sec = document.createElement('section');
+  sec.className = 'ev';
+  const h = document.createElement('h3');
+  h.className = 'ev-title'; h.textContent = '주요 사건';
+  const ol = document.createElement('ol');
+  ol.className = 'ev-list';
+  for (const [year, text] of list) {
+    const li = document.createElement('li');
+    const y = document.createElement('span'); y.className = 'ev-year'; y.textContent = year == null ? '' : formatYear(year).replace('년', '');
+    const tx = document.createElement('span'); tx.className = 'ev-text'; tx.textContent = text;
+    li.append(y, tx); ol.append(li);
+  }
+  sec.append(h, ol);
+  return sec;
+}
+
 const REGION = { neareast: '근동', europe: '유럽', asia: '아시아', korea: '한반도', americas: '아메리카' };
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -33,8 +51,14 @@ const peopleById = Object.fromEntries(PEOPLE.map((p) => [p.id, p]));
 const erasById = Object.fromEntries(ERAS.map((e) => [e.id, e]));
 const openRegions = () => sheet.openWith(regionSection(REGIONS), erasById.restoration.ink);
 const sheet = createSheet(document.getElementById('sheet'), peopleById, erasById, {
-  extra: (p) => (STATS[p.id] ? statsSection(STATS[p.id], { onRegions: openRegions }) : null),
+  extra: (p) => {
+    const frag = document.createDocumentFragment();
+    if (EVENTS[p.id]) frag.append(eventsSection(EVENTS[p.id]));
+    if (STATS[p.id]) frag.append(statsSection(STATS[p.id], { onRegions: REGIONS ? openRegions : null }));
+    return frag.childNodes.length ? frag : null;
+  },
 });
+ui.events = EVENTS;
 ui.stats = { panel: createStatsPanel(document.getElementById('stats-panel'), reducedMotion), byId: STATS, dock: document.querySelector('.dock') };
 
 let time = null;

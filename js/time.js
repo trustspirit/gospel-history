@@ -74,10 +74,24 @@ export function mountTime({ mapEl, map, drawn, world, ui, reducedMotion }) {
     if (!shownStats) lastPres = null;
 
     const rows = before ? [] : recentWorld(world, year, 3);
-    const key = rows.map((r) => r.id).join();
+    // "This era" row: an event from the station under the playhead, shown above the world rows.
+    const cur = before ? null : [...drawn.stations].reverse().find((s) => s.y <= y + 2 && s.zone === zone.id);
+    const evs = cur && ui.events?.[cur.id];
+    const ev = evs && ([...evs].reverse().find(([yy]) => yy != null && yy <= year) ?? evs[0]);
+    const evKey = ev ? `${cur.id}:${ev[1]}` : '';
+    const key = evKey + '|' + rows.slice(0, ev ? 2 : 3).map((r) => r.id).join();
     if (key !== lastWorldKey) {
       lastWorldKey = key;
-      ui.world.replaceChildren(...rows.map((w, i) => {
+      const evRow = ev && (() => {
+        const li = document.createElement('li');
+        li.className = 'tt-row tt-era';
+        li.innerHTML = '<span class="tt-year"></span><span class="tt-region"></span><span class="tt-text"></span>';
+        li.children[0].textContent = ev[0] == null ? '' : formatYear(ev[0]).replace('년', '');
+        li.children[1].textContent = '이 시대';
+        li.children[2].textContent = `${cur.person.short ?? cur.person.name} · ${ev[1]}`;
+        return li;
+      })();
+      ui.world.replaceChildren(...(evRow ? [evRow] : []), ...rows.slice(0, ev ? 2 : 3).map((w, i) => {
         const tr = document.createElement('li');
         tr.className = `tt-row${i === 0 ? ' tt-new' : ''}`;
         tr.dataset.region = w.region;

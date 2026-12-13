@@ -125,7 +125,7 @@ export function renderMap(root, L, eras) {
   ];
 
   root.replaceChildren(...zones, svg, ...notes, ...stations);
-  return { clipRect, stations: L.stations.map((x, i) => ({ y: x.y, el: stations[i], id: x.id, person: x.p })) };
+  return { clipRect, stations: L.stations.map((x, i) => ({ y: x.y, el: stations[i], id: x.id, person: x.p, zone: x.zone })) };
 }
 
 function note(x, y, text, kind, color, maxW) {
