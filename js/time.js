@@ -46,7 +46,7 @@ export function mountTime({ mapEl, map, drawn, world, ui, reducedMotion }) {
     const year = yToYear(map.anchors, y);
     const zone = map.zones.find((z) => y >= z.y0 && y < z.y1) ?? map.zones.at(-1);
     ui.year.textContent = before ? '—' : formatYear(year).replace('년', '');
-    ui.era.textContent = before ? '선지자의 계보' : zone.era.name;
+    ui.era.textContent = before ? '복음의 역사 개요' : zone.era.name;
     ui.bar.style.setProperty('--era', before ? '#111' : zone.era.ink);
     ui.slider.value = String(Math.round(y));
     ui.slider.setAttribute('aria-valuetext', before ? '시작 전' : `${formatYear(year)}, ${zone.era.name}`);

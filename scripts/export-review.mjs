@@ -16,7 +16,7 @@ const ROLE = { prophet: '선지자', king: '왕', woman: '여성 인물', apostl
 const cell = (s) => String(s ?? '—').replaceAll('|', '\\|').replaceAll('\n', ' ');
 const n = (v) => (v == null ? '—' : v.toLocaleString('ko-KR'));
 
-const out = ['# 선지자의 계보 — 내용 검토본', '', '고칠 곳은 이 문서에 표시해 주시면 data/*.js 에 반영합니다. 연대 중 "약"은 근사치입니다.', ''];
+const out = ['# 복음의 역사 개요 — 내용 검토본', '', '고칠 곳은 이 문서에 표시해 주시면 data/*.js 에 반영합니다. 연대 중 "약"은 근사치입니다.', ''];
 
 // Book of Mormon people are listed under their own era.
 for (const { era, people, world } of groupByEra(ERAS, PEOPLE, WORLD)) {
