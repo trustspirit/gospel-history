@@ -1,0 +1,120 @@
+// Church statistics: dock panel (by current president), sheet table, regional table.
+const FIELDS = [
+  ['membership', '회원'],
+  ['templesOperating', '운영 성전'],
+  ['templesAnnounced', '발표 성전'],
+  ['missionaries', '선교사'],
+  ['missions', '선교부'],
+  ['stakes', '스테이크'],
+  ['wardsBranches', '와드·지부'],
+];
+const nf = new Intl.NumberFormat('ko-KR');
+
+export const fmt = (v) => (v == null ? '—' : nf.format(v));
+
+const node = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+
+// Animate a number change inside el (respects reduced motion).
+function countTo(el, from, to, reduced) {
+  if (to == null) { el.textContent = '—'; return; }
+  if (reduced || from == null || from === to) { el.textContent = fmt(to); return; }
+  const t0 = performance.now();
+  const dur = 700;
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / dur);
+    const e = 1 - (1 - k) ** 3;
+    el.textContent = fmt(Math.round(from + (to - from) * e));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// Dock panel: one row of big numbers for the president currently under the playhead.
+export function createStatsPanel(root, reduced) {
+  const cells = {};
+  const grid = node('dl', 'sp-grid');
+  for (const [key, label] of FIELDS) {
+    if (key === 'templesAnnounced' || key === 'wardsBranches') continue; // keep the dock compact
+    const cell = node('div', 'sp-cell');
+    cell.append(node('dt', 'sp-label', label), (cells[key] = node('dd', 'sp-value', '—')));
+    grid.append(cell);
+  }
+  const title = node('p', 'sp-title');
+  root.replaceChildren(title, grid);
+  let prev = null;
+  return {
+    show(president, s) {
+      title.textContent = `교회 현황 · ${president.name} 회장 재임 말${s.asOf ? ` (${s.asOf}년)` : ''}`;
+      for (const key of Object.keys(cells)) countTo(cells[key], prev?.[key] ?? null, s[key], reduced);
+      prev = s;
+    },
+  };
+}
+
+// Sheet section for a president.
+export function statsSection(s, { onRegions } = {}) {
+  const wrap = node('section', 'ss');
+  wrap.append(node('h3', 'ss-title', `재임 말 교회 현황${s.asOf ? ` · ${s.asOf}년` : ''}`));
+  const dl = node('dl', 'ss-grid');
+  for (const [key, label] of FIELDS) {
+    if (s[key] === undefined) continue;
+    const cell = node('div', 'ss-cell');
+    cell.append(node('dt', null, label), node('dd', null, fmt(s[key])));
+    dl.append(cell);
+  }
+  wrap.append(dl);
+  if (s.notes?.length) {
+    const ul = node('ul', 'ss-notes');
+    s.notes.forEach((n) => ul.append(node('li', null, n)));
+    wrap.append(ul);
+  }
+  if (onRegions) {
+    const b = node('button', 'ss-regions', '지역별 현황 보기 →');
+    b.type = 'button';
+    b.addEventListener('click', onRegions);
+    wrap.append(b);
+  }
+  if (s.sources?.length) wrap.append(sourceList(s.sources));
+  return wrap;
+}
+
+export function regionSection(R) {
+  const wrap = node('section', 'rs');
+  wrap.append(node('p', 'sheet-meta', '회복과 현대 · 교회 통계'));
+  const h = node('h2', 'sheet-title', '지역별 현황');
+  h.id = 'sheet-title';
+  wrap.append(h, node('p', 'sheet-date', `${R.asOf}년 기준`));
+  const cols = [['membership', '회원'], ['stakes', '스테이크'], ['wardsBranches', '와드·지부'], ['missions', '선교부'], ['temples', '성전']];
+  const table = node('table', 'rs-table');
+  const head = node('tr');
+  head.append(node('th', null, '지역'), ...cols.map(([, l]) => node('th', null, l)));
+  table.append(node('thead'), node('tbody'));
+  table.tHead.append(head);
+  for (const r of R.rows) {
+    const tr = node('tr', r.id === 'korea' ? 'is-korea' : null);
+    tr.append(node('th', null, r.name), ...cols.map(([k]) => node('td', null, fmt(r[k]))));
+    table.tBodies[0].append(tr);
+  }
+  const scroller = node('div', 'rs-scroll');
+  scroller.append(table);
+  wrap.append(scroller);
+  if (R.note) wrap.append(node('p', 'rs-note', R.note));
+  if (R.sources?.length) wrap.append(sourceList(R.sources));
+  return wrap;
+}
+
+function sourceList(urls) {
+  const p = node('p', 'ss-sources', '출처: ');
+  urls.forEach((u, i) => {
+    const a = node('a', null, new URL(u).hostname.replace(/^www\./, ''));
+    a.href = u; a.target = '_blank'; a.rel = 'noopener';
+    if (i) p.append(', ');
+    p.append(a);
+  });
+  return p;
+}

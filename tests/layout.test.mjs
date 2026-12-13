@@ -75,3 +75,11 @@ test('placeWorld aligns events to their year without overlapping', async () => {
   for (let i = 1; i < placed.length; i++) assert.ok(placed[i].y - placed[i - 1].y >= 56, placed[i].w.id);
   for (const p of placed) assert.ok(p.y >= p.ideal - 0.001, 'events are only pushed down, never up');
 });
+
+test('measured header heights push stations down', () => {
+  const tall = layoutMap(ERAS, PEOPLE, { width: 360, heads: { exile: 400 } });
+  const z = tall.zones.find((x) => x.id === 'exile');
+  assert.equal(z.head, 400);
+  const first = tall.stations.filter((s) => s.zone === 'exile').sort((a, b) => a.y - b.y)[0];
+  assert.ok(first.y >= z.y0 + 400);
+});

@@ -12,8 +12,9 @@ export const BRANCHES = {
 };
 
 export function laneX(width) {
-  const side = Math.round(width * 0.68);
-  const main = Math.round(width * 0.34);
+  const narrow = width < 420; // phones: give the left (Book of Mormon) column more room
+  const side = Math.round(width * (narrow ? 0.7 : 0.68));
+  const main = Math.round(width * (narrow ? 0.385 : 0.34));
   return { bom: Math.round(Math.max(18, width * 0.06)), main, judah: main, side, israel: side, babylon: side };
 }
 
@@ -33,9 +34,10 @@ export function layoutMap(eras, people, opts = {}) {
   const placed = new Set(); // lanes that already have a station
   let y = o.top;
 
+  const headOf = (id) => Math.max(o.head, o.heads?.[id] ?? 0);
   for (const era of zonesEras) {
     const y0 = y;
-    y += o.head;
+    y += headOf(era.id);
     const items = people
       .filter((p) => zoneOf(p) === era.id)
       .sort((a, b) => a.from - b.from || LANE_ORDER[a.lane] - LANE_ORDER[b.lane]);
@@ -51,21 +53,23 @@ export function layoutMap(eras, people, opts = {}) {
       placed.add(p.lane);
       stations.push({ id: p.id, p, lane: p.lane, zone: era.id, x: x[p.lane], y });
     }
-    y = items.length ? y + o.row : Math.max(y, y0 + o.head + o.empty);
-    zones.push({ id: era.id, era, y0, y1: y });
+    y = items.length ? y + o.row : Math.max(y, y0 + headOf(era.id) + o.empty);
+    zones.push({ id: era.id, era, y0, y1: y, head: headOf(era.id) });
   }
   const height = y + o.bottom;
 
   // Branch spans (y ranges where a side/bom lane is drawn), used for label widths and drawing.
   const byId = new Map(stations.map((s) => [s.id, s]));
   const zoneById = new Map(zones.map((z) => [z.id, z]));
-  const pointY = (ref) => (ref.startsWith('zone:') ? zoneById.get(ref.slice(5)).y0 + o.head - o.row / 2 : byId.get(ref)?.y);
+  const pointY = (ref) => (ref.startsWith('zone:') ? zoneById.get(ref.slice(5)).y0 + zoneById.get(ref.slice(5)).head - o.row / 2 : byId.get(ref)?.y);
   const spans = Object.fromEntries(Object.entries(BRANCHES).map(([lane, b]) => [lane, { y0: pointY(b.from), y1: pointY(b.to) }]));
-  const sideActive = (yy) => ['israel', 'babylon'].some((l) => spans[l].y0 != null && yy >= spans[l].y0 - o.row / 2 && yy <= spans[l].y1 + o.row / 2);
+  const firstIsrael = stations.find((s) => s.lane === 'israel');
+  if (firstIsrael) spans.israel.y0 = firstIsrael.y;
+  const sideActive = (yy) => ['israel', 'babylon'].some((l) => spans[l].y0 != null && yy >= spans[l].y0 - o.row - 2 && yy <= spans[l].y1 + o.row / 2);
 
   const PAD = 14;
   for (const s of stations) {
-    if (s.lane === 'bom') s.labelMax = x.main - x.bom - PAD * 2;
+    if (s.lane === 'bom') s.labelMax = x.main - x.bom - 17 - 21; // label starts 17px right of its mark; stay clear of wide main-line marks
     else if (SIDE.has(s.lane)) s.labelMax = o.width - x.side - PAD - 6;
     else s.labelMax = (sideActive(s.y) ? x.side : o.width) - x.main - PAD * 2;
   }
@@ -73,7 +77,7 @@ export function layoutMap(eras, people, opts = {}) {
   // Year ↔ y anchors: stations plus zone edges, kept strictly increasing in both.
   const raw = [
     ...stations.map((s) => ({ year: s.p.from, y: s.y })),
-    ...zones.flatMap((z) => [{ year: z.era.from, y: z.y0 + o.head / 2 }, { year: z.era.to, y: z.y1 }]),
+    ...zones.flatMap((z) => [{ year: z.era.from, y: z.y0 + z.head / 2 }, { year: z.era.to, y: z.y1 }]),
   ].sort((a, b) => a.y - b.y || a.year - b.year);
   const anchors = [];
   for (const a of raw) {

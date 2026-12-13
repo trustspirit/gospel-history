@@ -6,7 +6,10 @@ import { layoutMap, placeWorld } from './layout.js';
 import { renderMap } from './map.js';
 import { mountTime } from './time.js';
 import { createSheet } from './sheet.js';
+import { createStatsPanel, statsSection, regionSection } from './stats.js';
 
+// Statistics are optional: the map still works if the file is missing.
+const { STATS = {}, REGIONS = null } = await import('../data/stats.js').catch(() => ({}));
 const REGION = { neareast: '근동', europe: '유럽', asia: '아시아', korea: '한반도', americas: '아메리카' };
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -28,7 +31,11 @@ const ui = {
 
 const peopleById = Object.fromEntries(PEOPLE.map((p) => [p.id, p]));
 const erasById = Object.fromEntries(ERAS.map((e) => [e.id, e]));
-const sheet = createSheet(document.getElementById('sheet'), peopleById, erasById);
+const openRegions = () => sheet.openWith(regionSection(REGIONS), erasById.restoration.ink);
+const sheet = createSheet(document.getElementById('sheet'), peopleById, erasById, {
+  extra: (p) => (STATS[p.id] ? statsSection(STATS[p.id], { onRegions: openRegions }) : null),
+});
+ui.stats = { panel: createStatsPanel(document.getElementById('stats-panel'), reducedMotion), byId: STATS, dock: document.querySelector('.dock') };
 
 let time = null;
 let builtFor = 0;
@@ -37,8 +44,17 @@ function build() {
   const width = wide() ? 620 : Math.min(mapEl.parentElement.clientWidth, 640);
   if (width === builtFor) return;
   builtFor = width;
-  const map = layoutMap(ERAS, PEOPLE, { width, head: wide() ? 160 : 196, row: wide() ? 66 : 64 });
+  // Measure each era header at this width so stations always start below it.
+  const probe = layoutMap(ERAS, PEOPLE, { width });
+  renderMap(mapEl, probe, ERAS);
+  const heads = Object.fromEntries([...mapEl.querySelectorAll('.zone')].map((z) => [z.id, z.querySelector('.zone-head').offsetHeight + 24 + 40 + (z.id === 'restoration' && REGIONS ? 56 : 0)]));
+  const map = layoutMap(ERAS, PEOPLE, { width, head: 120, heads, row: wide() ? 66 : 64 });
   const drawn = renderMap(mapEl, map, ERAS);
+  const head = mapEl.querySelector('#restoration .zone-head');
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'zone-action'; btn.textContent = '지역별 교회 현황 보기 →';
+  btn.addEventListener('click', openRegions);
+  if (REGIONS) head.append(btn);
 
   ui.worldItems = [];
   if (wide()) {

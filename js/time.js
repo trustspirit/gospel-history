@@ -11,6 +11,7 @@ export function mountTime({ mapEl, map, drawn, world, ui, reducedMotion }) {
   let last = 0;
   let reachedUpTo = -1;
   let lastWorldKey = '';
+  let lastPres = null;
 
   const mapTop = () => mapEl.getBoundingClientRect().top + scrollY;
   const nowY = () => scrollY + innerHeight * PLAYHEAD - mapTop();
@@ -59,6 +60,18 @@ export function mountTime({ mapEl, map, drawn, world, ui, reducedMotion }) {
     ui.links.forEach((a) => a.toggleAttribute('aria-current', a.dataset.group === zone.era.group || (a.dataset.group === 'bom' && y >= map.spans.bom.y0 && y <= map.spans.bom.y1)));
 
     for (const w of ui.worldItems ?? []) w.el.classList.toggle('is-reached', w.y <= y + 2);
+
+    // In the modern era the dock shows Church statistics for the president under the playhead.
+    let shownStats = false;
+    if (ui.stats && zone.id === 'restoration') {
+      const pres = [...drawn.stations].reverse().find((s) => s.y <= y + 2 && ui.stats.byId[s.id]);
+      if (pres) {
+        shownStats = true;
+        if (pres.id !== lastPres) { lastPres = pres.id; ui.stats.panel.show(pres.person, ui.stats.byId[pres.id]); }
+      }
+    }
+    ui.stats?.dock.classList.toggle('is-stats', shownStats);
+    if (!shownStats) lastPres = null;
 
     const rows = before ? [] : recentWorld(world, year, 3);
     const key = rows.map((r) => r.id).join();

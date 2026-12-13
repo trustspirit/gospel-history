@@ -3,7 +3,7 @@ import { formatRange } from './model.js';
 
 const ROLE = { prophet: '선지자', king: '왕', woman: '여성 인물', apostle: '사도', christ: '구주', leader: '지도자', event: '사건' };
 
-export function createSheet(root, peopleById, erasById) {
+export function createSheet(root, peopleById, erasById, { extra } = {}) {
   const body = root.querySelector('.sheet-body');
   const panel = root.querySelector('.sheet-panel');
   let opener = null;
@@ -28,6 +28,8 @@ export function createSheet(root, peopleById, erasById) {
         li.append(a); ul.append(li);
       }
     }
+    const more = extra?.(p);
+    if (more) body.append(more);
     if (p.link) {
       const a = add('a', 'sheet-jump', '몰몬경 노선 따라가기 →');
       a.href = `#${p.link}`;
@@ -35,15 +37,29 @@ export function createSheet(root, peopleById, erasById) {
     }
   }
 
+  function show() {
+    root.hidden = false;
+    document.body.classList.add('sheet-open');
+    if (!history.state?.sheet) history.pushState({ sheet: true }, '');
+    panel.scrollTop = 0;
+    requestAnimationFrame(() => panel.focus());
+  }
+
   function open(id) {
     const p = peopleById[id];
     if (!p) return;
-    opener = document.activeElement;
+    if (root.hidden) opener = document.activeElement;
     fill(p);
-    root.hidden = false;
-    document.body.classList.add('sheet-open');
-    history.pushState({ sheet: id }, '');
-    requestAnimationFrame(() => panel.focus());
+    show();
+  }
+
+  // Arbitrary content (e.g. the regional statistics table).
+  function openWith(content, color = '#111') {
+    if (root.hidden) opener = document.activeElement;
+    root.style.setProperty('--c', color);
+    root.classList.remove('is-christ');
+    body.replaceChildren(content);
+    show();
   }
 
   function close(viaHistory = true) {
@@ -67,5 +83,5 @@ export function createSheet(root, peopleById, erasById) {
   });
   addEventListener('popstate', () => { if (!root.hidden) close(false); });
 
-  return { open, close };
+  return { open, openWith, close };
 }

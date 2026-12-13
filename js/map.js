@@ -36,23 +36,25 @@ export function linePaths(L, eras) {
     out.push({ id: `main-${z.id}`, d: `M${main} ${y0} V${y1}`, color: ink[z.id], w: 8, dash: z.era.layout === 'compressed' });
   }
 
-  // Israel (north) leaves at the top of the divided zone and scatters after 722 BC.
+  // Israel (north) branches one row below the judah branch point, scatters below its last label.
   const isr = L.spans.israel;
-  out.push({ id: 'israel', d: `${bend(main, isr.y0 - r * 0.6, side, isr.y0 + r * 0.3)} V${isr.y1}`, color: ISRAEL_INK, w: 8 });
-  for (const [i, [dx, dy]] of [[70, 30], [80, 70], [40, 100]].entries()) {
-    out.push({ id: `scatter-${i}`, d: `M${side} ${isr.y1} q${dx * 0.2} ${dy * 0.6} ${dx} ${dy}`, color: ISRAEL_INK, w: 5, arrow: true, cls: 'scatter' });
+  const LBL = 26; // half a label's height: lines pass above/below labels by this much
+  out.push({ id: 'israel', d: `${bend(main, isr.y0 - r + LBL, side, isr.y0 - LBL)} V${isr.y1 + LBL + 6}`, color: ISRAEL_INK, w: 8 });
+  for (const [i, [dx, dy]] of [[60, 34], [72, 70], [30, 96]].entries()) {
+    out.push({ id: `scatter-${i}`, d: `M${side} ${isr.y1 + LBL + 6} q${dx * 0.2} ${dy * 0.6} ${dx} ${dy}`, color: ISRAEL_INK, w: 5, arrow: true, cls: 'scatter' });
   }
 
-  // Babylon loop: out at the first captivity, first return, back at Ezra.
+  // Babylon loop: leaves below the captivity label, returns above the return/Ezra labels.
   const bab = L.spans.babylon;
   const ret = st['return-537'];
-  out.push({ id: 'babylon', d: `M${main} ${bab.y0} H${side - 16} q16 0 16 16 V${bab.y1 - 16} q0 16 -16 16 H${main + 10}`, color: ink.exile, w: 8, arrow: true });
-  if (ret) out.push({ id: 'babylon-return', d: `M${side} ${ret.y} H${main + 10}`, color: ink.exile, w: 6, arrow: true });
+  const out0 = bab.y0 + 40, back = bab.y1 - LBL;
+  out.push({ id: 'babylon', d: `M${main} ${bab.y0} V${out0} H${side - 16} q16 0 16 16 V${back - 16} q0 16 -16 16 H${main + 10}`, color: ink.exile, w: 8, arrow: true });
+  if (ret) out.push({ id: 'babylon-return', d: `M${side} ${ret.y - LBL} H${main + 10}`, color: ink.exile, w: 6, arrow: true });
 
   // Book of Mormon: branches left at Lehi, runs to Moroni, then a buried-record dashed line to 1827.
   const bm = L.spans.bom;
   const moroni = st.moroni;
-  out.push({ id: 'bom', d: `${bend(main, bm.y0, bom, bm.y0 + r)} V${moroni.y}`, color: ink.bom, w: 8 });
+  out.push({ id: 'bom', d: `${bend(main, bm.y0 + LBL - 8, bom, bm.y0 + r - LBL - 4)} V${moroni.y}`, color: ink.bom, w: 8 });
   out.push({ id: 'bom-buried', d: `M${bom} ${moroni.y} V${bm.y1 - r} C${bom} ${bm.y1 - r / 2} ${main} ${bm.y1 - r / 2} ${main} ${bm.y1}`, color: ink.bom, w: 4, dash: true });
   const mulek = st.mulek;
   if (mulek) out.push({ id: 'mulek', d: bend(main, mulek.y, bom, mulek.y + r * 1.4), color: ink.bom, w: 3, dash: true });
@@ -107,7 +109,7 @@ export function renderMap(root, L, eras) {
     const side = p.lane === 'bom' ? 'bom' : p.lane === 'israel' || p.lane === 'babylon' ? 'side' : 'main';
     return h('button', {
       type: 'button', class: `st st-${p.role} st-lane-${side}`, 'data-id': p.id,
-      style: `left:${x.x}px;top:${x.y}px;--c:${color};--label-max:${Math.max(70, x.labelMax)}px`,
+      style: `left:${x.x}px;top:${x.y}px;--c:${color};--label-max:${Math.max(40, x.labelMax)}px`,
       'aria-label': `${p.name}, ${ROLE_LABEL[p.role]}, ${formatRange(p.from, p.to, p.approx)}`,
     },
     h('span', { class: 'st-mark', 'aria-hidden': 'true' }),
@@ -117,16 +119,16 @@ export function renderMap(root, L, eras) {
   });
 
   const notes = [
-    note(L.x.side + 14, L.spans.israel.y1 + 112, '이스라엘의 열 지파 — 앗수르에 정복된 뒤 흩어짐', 'side'),
-    note(L.x.side - 4, L.spans.babylon.y0 - 28, '바벨론', 'tag', eraInk.exile),
-    note(L.x.bom - 6, L.spans.bom.y0 + L.row * 0.5 - 34, '미대륙으로', 'tag', eraInk.bom),
-    note(L.x.bom + 12, (L.stations.find((x) => x.id === 'moroni').y + L.spans.bom.y1) / 2, '기록이 땅에 묻힘 (주후 421–1827)', 'side'),
+    note(L.width - 6, L.spans.babylon.y0 - 30, '바벨론 →', 'tag-left', eraInk.exile),
+    note(L.x.main - 14, L.spans.bom.y0 - 10, '미대륙으로', 'tag-left', eraInk.bom),
+    note(L.x.bom + 14, L.stations.find((x) => x.id === 'moroni').y + 46, '기록이 땅에 묻힘 · 1827년까지', 'bom', null, L.x.main - L.x.bom - 34),
   ];
 
   root.replaceChildren(...zones, svg, ...notes, ...stations);
-  return { clipRect, stations: L.stations.map((x, i) => ({ y: x.y, el: stations[i], id: x.id })) };
+  return { clipRect, stations: L.stations.map((x, i) => ({ y: x.y, el: stations[i], id: x.id, person: x.p })) };
 }
 
-function note(x, y, text, kind, color) {
-  return h('p', { class: `map-note map-note-${kind}`, style: `left:${x}px;top:${y}px;${color ? `--c:${color}` : ''}`, 'aria-hidden': 'true' }, text);
+function note(x, y, text, kind, color, maxW) {
+  const style = `left:${x}px;top:${y}px;${color ? `--c:${color};` : ''}${maxW ? `max-width:${maxW}px;` : ''}`;
+  return h('p', { class: `map-note map-note-${kind.split('-')[0]} map-note-${kind}`, style, 'aria-hidden': 'true' }, text);
 }

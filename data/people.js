@@ -154,7 +154,7 @@ const DIVIDED = [
 ];
 
 const EXILE = [
-  { id: 'captivity', short: '바벨론으로 끌려감', name: '바벨론으로 끌려가기 시작함', era: 'exile', role: 'event', lane: 'main', from: -605, approx: true,
+  { id: 'captivity', short: '포로로 끌려감', name: '바벨론으로 끌려가기 시작함', era: 'exile', role: 'event', lane: 'main', from: -605, approx: true,
     summary: '주전 605년경 다니엘과 친구들이, 597년에는 여호야긴 왕과 에스겔을 비롯한 지도자들이 바벨론으로 끌려갔습니다.',
     refs: [s('ot/dan/1', '다니엘 1:1–6'), s('ot/2-kgs/24', '열왕기하 24:10–16')] },
   { id: 'daniel', name: '다니엘', era: 'exile', role: 'prophet', lane: 'babylon', from: -604, approx: true,
