@@ -84,6 +84,8 @@ export const WORLD = [
   { id: 'w-israel-state', era: 'restoration', year: 1948, approx: false, region: 'neareast', text: '이스라엘 국가 수립' },
   { id: 'w-korean-war', era: 'restoration', year: 1950, approx: false, region: 'korea', text: '한국전쟁 — 후기 성도 군인들이 한국에서 복음을 전함' },
   { id: 'w-korea-dedicated', era: 'restoration', year: 1955, approx: false, region: 'korea', text: '조셉 필딩 스미스 장로가 한국을 봉헌, 한국 지방부 조직' },
+  { id: 'w-korea-mission', era: 'restoration', year: 1962, approx: false, region: 'korea', text: '한국 선교부 조직' },
+  { id: 'w-korean-bom', era: 'restoration', year: 1967, approx: false, region: 'korea', text: '한국어 몰몬경 출판' },
   { id: 'w-moon', era: 'restoration', year: 1969, approx: false, region: 'americas', text: '아폴로 11호 달 착륙' },
   { id: 'w-seoul-stake', era: 'restoration', year: 1973, approx: false, region: 'korea', text: '서울 스테이크 조직 — 아시아 본토 첫 스테이크' },
   { id: 'w-seoul-temple', era: 'restoration', year: 1985, approx: false, region: 'korea', text: '서울 한국 성전 헌납' },
