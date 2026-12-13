@@ -154,10 +154,11 @@ const DIVIDED = [
 ];
 
 const EXILE = [
-  { id: 'captivity', short: '포로로 끌려감', name: '바벨론으로 끌려가기 시작함', era: 'exile', role: 'event', lane: 'main', from: -605, approx: true,
-    summary: '주전 605년경 다니엘과 친구들이, 597년에는 여호야긴 왕과 에스겔을 비롯한 지도자들이 바벨론으로 끌려갔습니다.',
+  { id: 'captivity', short: '끌려가 속박됨', name: '바벨론으로 끌려가 속박됨', era: 'exile', role: 'event', lane: 'main', from: -597, approx: true,
+    summary: '주전 597년 바벨론 왕 느부갓네살이 여호야긴 왕과 에스겔을 비롯한 지도자들을 바벨론으로 끌고 갔습니다. 다니엘과 친구들은 그보다 앞선 주전 605년경에 끌려갔습니다.',
     refs: [s('ot/dan/1', '다니엘 1:1–6'), s('ot/2-kgs/24', '열왕기하 24:10–16')] },
-  { id: 'daniel', name: '다니엘', era: 'exile', role: 'prophet', lane: 'babylon', from: -604, approx: true,
+  // at: where Daniel sits on the line (after Ezekiel, as in the Church's chart); from: when he was taken (Dan 1:1)
+  { id: 'daniel', name: '다니엘', era: 'exile', role: 'prophet', lane: 'babylon', from: -605, at: -592, approx: true,
     summary: '바벨론 궁정에서 신앙을 지켰고, 후일에 세워질 하나님의 왕국을 "뜨인 돌"로 해석했습니다.',
     refs: [s('ot/dan/2', '다니엘 2장'), s('ot/dan/6', '다니엘 6장')] },
   { id: 'ezekiel', name: '에스겔', era: 'exile', role: 'prophet', lane: 'babylon', from: -593, approx: true,
@@ -166,9 +167,9 @@ const EXILE = [
   { id: 'captivity-586', short: '예루살렘 멸망', name: '예루살렘과 성전이 무너짐', era: 'exile', role: 'event', lane: 'main', from: -586, approx: true,
     summary: '바벨론이 예루살렘과 솔로몬의 성전을 불태우고 많은 백성을 끌고 갔습니다.',
     refs: [s('ot/2-kgs/25', '열왕기하 25장')] },
-  { id: 'return-537', short: '예루살렘으로 귀환', name: '예루살렘으로 돌아옴', era: 'exile', role: 'event', lane: 'main', from: -537, approx: true,
-    summary: '바사 왕 고레스의 칙령으로 유대인들이 고향으로 돌아가 성전을 다시 짓기 시작했습니다.',
-    refs: [s('ot/ezra/1', '에스라 1장')] },
+  { id: 'return-537', short: '예루살렘으로 돌아옴', name: '예루살렘으로 돌아옴', era: 'exile', role: 'event', lane: 'main', from: -537, approx: true,
+    summary: '바사 왕 고레스의 칙령(주전 538년)으로 유대인들이 스룹바벨과 함께 고향으로 돌아가 성전을 다시 짓기 시작했습니다. 학개와 스가랴가 성전 재건을 격려했고, 성전은 주전 515년에 완공되었습니다.',
+    refs: [s('ot/ezra/1', '에스라 1장'), s('ot/ezra/6', '에스라 6:14–15')] },
   { id: 'zerubbabel', name: '스룹바벨', era: 'exile', role: 'leader', lane: 'main', from: -536, approx: true,
     summary: '첫 귀환자들을 이끈 총독으로, 두 번째 성전 건축을 이끌었습니다.',
     refs: [s('ot/ezra/3', '에스라 3장')] },

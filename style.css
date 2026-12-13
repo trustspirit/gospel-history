@@ -123,6 +123,8 @@ button { font: inherit; color: inherit; }
 /* map annotations */
 .map-note { position: absolute; margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--mute); z-index: 1; pointer-events: none; }
 .map-note.map-note-tag-left { translate: -100% 0; }
+.map-note-kingdom { font-weight: 700; font-size: 13.5px; line-height: 1; color: #fff; background: var(--c); padding: 6px 9px; translate: -50% 0; white-space: nowrap; z-index: 2; }
+.map-note-kingdom-left { translate: -100% 0; }
 .map-note-tag { font: 600 12px/1 var(--mono); color: var(--c); background: #fff; padding: 3px 5px; border: 1.5px solid var(--c); translate: -50% 0; white-space: nowrap; }
 
 /* ---------- Playhead (inside the map: above lines, below labels) ---------- */

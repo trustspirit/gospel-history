@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { layoutMap, yearToY, yToYear, recentWorld } from '../js/layout.js';
+import { layoutMap, yearToY, yToYear, recentWorld, placeYear } from '../js/layout.js';
 import { ERAS } from '../data/eras.js';
 import { PEOPLE } from '../data/people.js';
 import { WORLD } from '../data/world.js';
@@ -22,14 +22,14 @@ test('lanes sit left to right: bom < main < side, judah on main', () => {
 
 test('time runs downward on every lane', () => {
   for (const lane of ['main', 'judah', 'israel', 'babylon', 'bom']) {
-    const list = map.stations.filter((s) => s.lane === lane).sort((a, b) => a.p.from - b.p.from);
+    const list = map.stations.filter((s) => s.lane === lane).sort((a, b) => placeYear(a.p) - placeYear(b.p));
     for (let i = 1; i < list.length; i++) assert.ok(list[i].y >= list[i - 1].y, `${lane}: ${list[i - 1].id} → ${list[i].id}`);
   }
 });
 
 test('within a zone, lanes are aligned in time (eras overlap, e.g. divided/exile, so not globally)', () => {
   for (const z of map.zones) {
-    const all = map.stations.filter((s) => s.zone === z.id).sort((a, b) => a.p.from - b.p.from);
+    const all = map.stations.filter((s) => s.zone === z.id).sort((a, b) => placeYear(a.p) - placeYear(b.p));
     for (let i = 1; i < all.length; i++) assert.ok(all[i].y >= all[i - 1].y, `${all[i - 1].id} → ${all[i].id}`);
   }
 });
@@ -95,4 +95,10 @@ test('a side lane re-entering in a later era (gathering) sits on a row of its ow
   const g = L.stations.find((s) => s.id === 'gathering-keys');
   assert.ok(g, 'gathering station exists');
   assert.equal(L.stations.filter((s) => s.y === g.y).length, 1);
+});
+
+test('the kingdom splits before Rehoboam: Rehoboam (Judah) and Jeroboam (Israel) share the first row', () => {
+  const L = layoutMap(ERAS, PEOPLE, { width: 390 });
+  const by = Object.fromEntries(L.stations.map((s) => [s.id, s]));
+  assert.equal(by.rehoboam.y, by['jeroboam-1'].y);
 });

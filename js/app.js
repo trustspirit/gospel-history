@@ -72,7 +72,7 @@ function build() {
   // Measure each era header at this width so stations always start below it.
   const probe = layoutMap(ERAS, PEOPLE, { width });
   renderMap(mapEl, probe, ERAS);
-  const heads = Object.fromEntries([...mapEl.querySelectorAll('.zone')].map((z) => [z.id, z.querySelector('.zone-head').offsetHeight + 24 + 40 + (z.id === 'restoration' && REGIONS ? 56 : 0)]));
+  const heads = Object.fromEntries([...mapEl.querySelectorAll('.zone')].map((z) => [z.id, z.querySelector('.zone-head').offsetHeight + 24 + 40 + (z.id === 'restoration' && REGIONS ? 56 : 0) + (z.id === 'divided' ? 100 : 0)]));
   const map = layoutMap(ERAS, PEOPLE, { width, head: 120, heads, row: wide() ? 66 : 64 });
   const drawn = renderMap(mapEl, map, ERAS);
   const head = mapEl.querySelector('#restoration .zone-head');

@@ -7,7 +7,7 @@ const SIDE = new Set(['israel', 'babylon']);
 // Where branch lines leave and rejoin the main line.
 export const BRANCHES = {
   israel: { from: 'zone:divided', to: 'ten-tribes' },
-  babylon: { from: 'captivity', to: 'ezra' },
+  babylon: { from: 'captivity', to: 'nehemiah' }, // returns: Zerubbabel (537), Ezra (458), Nehemiah (445)
   bom: { from: 'lehi', to: 'plates' },
 };
 
@@ -17,6 +17,9 @@ export function laneX(width) {
   const main = Math.round(width * (narrow ? 0.385 : 0.34));
   return { bom: Math.round(Math.max(18, width * 0.06)), main, judah: main, side, israel: side, babylon: side };
 }
+
+// Year a person is placed at on the line: `at` overrides `from` where a chart orders people differently.
+export const placeYear = (p) => p.at ?? p.from;
 
 const DEFAULTS = { row: 64, head: 132, empty: 150, top: 24, bottom: 160, sameRowYears: 25 };
 
@@ -40,17 +43,18 @@ export function layoutMap(eras, people, opts = {}) {
     y += headOf(era.id);
     const items = people
       .filter((p) => zoneOf(p) === era.id)
-      .sort((a, b) => a.from - b.from || LANE_ORDER[a.lane] - LANE_ORDER[b.lane]);
+      .sort((a, b) => placeYear(a) - placeYear(b) || LANE_ORDER[a.lane] - LANE_ORDER[b.lane]);
     let row = null;
     const inZone = new Set();
     for (const p of items) {
-      const startsBranch = p.lane in BRANCHES && !placed.has(p.lane);
+      // a branch that leaves at a zone's start (Israel) begins on the zone's first row; one that leaves at a station starts a row below it
+      const startsBranch = p.lane in BRANCHES && !placed.has(p.lane) && !BRANCHES[p.lane].from.startsWith('zone:');
       // a side lane coming back in a later era (the gathering of Israel) gets a row to itself
       const reenters = SIDE.has(p.lane) && placed.has(p.lane) && !inZone.has(p.lane);
-      const fits = row && !row.solo && !row.lanes.has(p.lane) && Math.abs(p.from - row.year) <= o.sameRowYears && !startsBranch && !reenters;
+      const fits = row && !row.solo && !row.lanes.has(p.lane) && Math.abs(placeYear(p) - row.year) <= o.sameRowYears && !startsBranch && !reenters;
       if (!fits) {
         if (row) y += o.row;
-        row = { year: p.from, lanes: new Set(), solo: reenters };
+        row = { year: placeYear(p), lanes: new Set(), solo: reenters };
       }
       inZone.add(p.lane);
       row.lanes.add(p.lane);
@@ -87,7 +91,7 @@ export function layoutMap(eras, people, opts = {}) {
 
   // Year ↔ y anchors: stations plus zone edges, kept strictly increasing in both.
   const raw = [
-    ...stations.map((s) => ({ year: s.p.from, y: s.y })),
+    ...stations.map((s) => ({ year: placeYear(s.p), y: s.y })),
     ...zones.flatMap((z) => [{ year: z.era.from, y: z.y0 + z.head / 2 }, { year: z.era.to, y: z.y1 }]),
   ].sort((a, b) => a.y - b.y || a.year - b.year);
   const anchors = [];

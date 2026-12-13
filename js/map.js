@@ -3,6 +3,7 @@ import { formatRange } from './model.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const ISRAEL_INK = '#3f9fd8';
+export const PERSIA_INK = '#6b4fa0'; // Persia (from 539 BC), distinct from Babylon's red
 
 const h = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -33,13 +34,21 @@ export function linePaths(L, eras) {
     const y0 = Math.max(z.y0, first.y);
     const y1 = Math.min(z.y1, last.y);
     if (y1 <= y0) continue;
+    // Exile: Judah's line is empty (dashed) from the fall of Jerusalem until the return, as in the Church's chart.
+    const gone = z.id === 'exile' && st['captivity-586'] && st['return-537'] ? [st['captivity-586'].y, st['return-537'].y] : null;
+    if (gone) {
+      out.push({ id: `main-${z.id}`, d: `M${main} ${y0} V${gone[0]}`, color: ink[z.id], w: 8 });
+      out.push({ id: `main-${z.id}-gone`, d: `M${main} ${gone[0]} V${gone[1]}`, color: ink[z.id], w: 4, dash: true });
+      out.push({ id: `main-${z.id}-back`, d: `M${main} ${gone[1]} V${y1}`, color: ink[z.id], w: 8 });
+      continue;
+    }
     out.push({ id: `main-${z.id}`, d: `M${main} ${y0} V${y1}`, color: ink[z.id], w: 8, dash: z.era.layout === 'compressed' });
   }
 
-  // Israel (north) branches one row below the judah branch point, scatters below its last label.
+  // Israel (north) splits off just above the first divided-kingdom row (Rehoboam | Jeroboam), scatters below its last label.
   const isr = L.spans.israel;
   const LBL = 26; // half a label's height: lines pass above/below labels by this much
-  out.push({ id: 'israel', d: `${bend(main, isr.y0 - r + LBL, side, isr.y0 - LBL)} V${isr.y1 + LBL + 6}`, color: ISRAEL_INK, w: 8 });
+  out.push({ id: 'israel', d: `${bend(main, isr.y0 - 72, side, isr.y0 - LBL)} V${isr.y1 + LBL + 6}`, color: ISRAEL_INK, w: 8 });
   for (const [i, [dx, dy]] of [[60, 34], [72, 70], [30, 96]].entries()) {
     out.push({ id: `scatter-${i}`, d: `M${side} ${isr.y1 + LBL + 6} q${dx * 0.2} ${dy * 0.6} ${dx} ${dy}`, color: ISRAEL_INK, w: 5, arrow: true, cls: 'scatter' });
   }
@@ -55,8 +64,21 @@ export function linePaths(L, eras) {
   const bab = L.spans.babylon;
   const ret = st['return-537'];
   const out0 = bab.y0 + 40, back = bab.y1 - LBL;
-  out.push({ id: 'babylon', d: `M${main} ${bab.y0} V${out0} H${side - 16} q16 0 16 16 V${back - 16} q0 16 -16 16 H${main + 10}`, color: ink.exile, w: 8, arrow: true });
-  if (ret) out.push({ id: 'babylon-return', d: `M${side} ${ret.y - LBL} H${main + 10}`, color: ink.exile, w: 6, arrow: true });
+  // Babylon falls to Persia (539 BC) between the fall of Jerusalem and the return: the loop changes colour there.
+  const fall = st['captivity-586'];
+  const persiaY = fall && ret ? Math.round((fall.y + ret.y) / 2) : null;
+  if (persiaY) {
+    out.push({ id: 'babylon', d: `M${main} ${bab.y0} V${out0} H${side - 16} q16 0 16 16 V${persiaY}`, color: ink.exile, w: 8 });
+    out.push({ id: 'persia', d: `M${side} ${persiaY} V${back - 16} q0 16 -16 16 H${main + 10}`, color: PERSIA_INK, w: 8, arrow: true });
+  } else {
+    out.push({ id: 'babylon', d: `M${main} ${bab.y0} V${out0} H${side - 16} q16 0 16 16 V${back - 16} q0 16 -16 16 H${main + 10}`, color: ink.exile, w: 8, arrow: true });
+  }
+  L.persiaY = persiaY;
+  // 586 BC: the rest of Judah is carried into Babylon (arrow into the loop, just above the fall-of-Jerusalem label)
+  if (fall) out.push({ id: 'babylon-586', d: `M${main + 10} ${fall.y - LBL - 6} H${side - 12}`, color: ink.exile, w: 6, arrow: true });
+  const ezra = st.ezra;
+  if (ezra) out.push({ id: 'persia-ezra', d: `M${side} ${ezra.y - LBL} H${main + 10}`, color: persiaY ? PERSIA_INK : ink.exile, w: 6, arrow: true });
+  if (ret) out.push({ id: 'babylon-return', d: `M${side} ${ret.y - LBL} H${main + 10}`, color: persiaY ? PERSIA_INK : ink.exile, w: 6, arrow: true });
 
   // Book of Mormon: branches left at Lehi, runs to Moroni, then a buried-record dashed line to 1827.
   const bm = L.spans.bom;
@@ -113,7 +135,7 @@ export function renderMap(root, L, eras) {
   const zoneBg = Object.fromEntries(L.zones.map((z, i) => [z.id, i % 2 ? '#f6f6f6' : '#ffffff']));
   const stations = L.stations.map((x) => {
     const p = x.p;
-    const color = p.lane === 'israel' ? ISRAEL_INK : eraInk[p.lane === 'bom' ? 'bom' : x.zone];
+    const color = p.lane === 'israel' ? ISRAEL_INK : p.lane === 'babylon' && p.from > -539 ? PERSIA_INK : eraInk[p.lane === 'bom' ? 'bom' : x.zone];
     const side = p.lane === 'bom' ? 'bom' : p.lane === 'israel' || p.lane === 'babylon' ? 'side' : 'main';
     return h('button', {
       type: 'button', class: `st st-${p.role} st-lane-${side}`, 'data-id': p.id,
@@ -129,6 +151,9 @@ export function renderMap(root, L, eras) {
   const notes = [
     note(L.width - 6, L.spans.babylon.y0 - 30, '바벨론 →', 'tag-left', eraInk.exile),
     ...(L.spans.gather ? [note(L.width - 6, L.spans.gather.y0 + 4, '흩어진 이스라엘 ↓', 'tag-left', ISRAEL_INK)] : []),
+    // Divided kingdom: name both lines where they part, like the two platforms of a split.
+    ...kingdomSigns(L, eraInk),
+    ...(L.persiaY ? [note(L.width - 6, L.persiaY - 10, '바사 ↓', 'tag-left', PERSIA_INK)] : []),
     note(L.x.main - 14, L.spans.bom.y0 - 10, '미대륙으로', 'tag-left', eraInk.bom),
     note(L.x.bom + 14, L.stations.find((x) => x.id === 'moroni').y + 46, '기록이 땅에 묻힘 · 1827년까지', 'bom', null, L.x.main - L.x.bom - 34),
   ];
@@ -136,6 +161,16 @@ export function renderMap(root, L, eras) {
   const playhead = h('div', { class: 'playhead', 'aria-hidden': 'true' });
   root.replaceChildren(...zones, svg, playhead, ...notes, ...stations);
   return { clipRect, playhead, stations: L.stations.map((x, i) => ({ y: x.y, el: stations[i], id: x.id, person: x.p, zone: x.zone })) };
+}
+
+function kingdomSigns(L, eraInk) {
+  const first = L.stations.find((s) => s.zone === 'divided');
+  if (!first) return [];
+  const y = first.y - 108; // above the split, which bends in just over the first row
+  return [
+    note(L.x.main - 10, y, '남왕국 유다', 'kingdom-left', eraInk.divided),
+    note(L.x.side, y, '북왕국 이스라엘', 'kingdom', ISRAEL_INK),
+  ];
 }
 
 function note(x, y, text, kind, color, maxW) {
