@@ -2,7 +2,7 @@ import { ERAS } from '../data/eras.js';
 import { PEOPLE } from '../data/people.js';
 import { WORLD } from '../data/world.js';
 import { formatYear } from './model.js';
-import { layoutMap, placeWorld, yearToY } from './layout.js';
+import { layoutMap, placeWorld, yearToY, worldZoneCounts } from './layout.js';
 import { renderMap } from './map.js';
 import { mountTime } from './time.js';
 import { createSheet } from './sheet.js';
@@ -73,7 +73,10 @@ function build() {
   const probe = layoutMap(ERAS, PEOPLE, { width });
   renderMap(mapEl, probe, ERAS);
   const heads = Object.fromEntries([...mapEl.querySelectorAll('.zone')].map((z) => [z.id, z.querySelector('.zone-head').offsetHeight + 24 + 40 + (z.id === 'restoration' && REGIONS ? 56 : 0) + (z.id === 'divided' ? 100 : 0)]));
-  const map = layoutMap(ERAS, PEOPLE, { width, head: 120, heads, row: wide() ? 66 : 64 });
+  // Desktop: eras with many world events (e.g. the long, compressed Apostasy) get the height to show them beside their years.
+  const WGAP = 58;
+  const minBody = wide() ? Object.fromEntries(Object.entries(worldZoneCounts(WORLD, probe)).map(([id, n]) => [id, n * WGAP + 16])) : undefined;
+  const map = layoutMap(ERAS, PEOPLE, { width, head: 120, heads, row: wide() ? 66 : 64, minBody });
   const drawn = renderMap(mapEl, map, ERAS);
   const head = mapEl.querySelector('#restoration .zone-head');
   const btn = document.createElement('button');
@@ -84,7 +87,7 @@ function build() {
   ui.worldItems = [];
   if (wide()) {
     colEl.style.height = `${map.height}px`;
-    colEl.replaceChildren(...placeWorld(WORLD, map.anchors, 58).map(({ w, y }) => {
+    colEl.replaceChildren(...placeWorld(WORLD, map.anchors, WGAP, map.zones).map(({ w, y }) => {
       const li = document.createElement('li');
       li.className = 'wc';
       li.dataset.region = w.region;

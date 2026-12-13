@@ -68,3 +68,14 @@ test('eraTicks are round, ascending, in range, at most max', () => {
   }
   assert.deepEqual(eraTicks({ from: -4000, to: -1700 }), [-4000, -3500, -3000, -2500, -2000]);
 });
+
+test('sourceLabel gives short readable names for every stats source', async () => {
+  const { sourceLabel } = await import('../js/stats.js');
+  const { STATS, REGIONS } = await import('../data/stats.js');
+  assert.equal(sourceLabel('https://www.churchofjesuschrist.org/study/ensign/1986/05/statistical-report-1985?lang=eng'), '1985년 통계 보고서 (엔사인 1986)');
+  assert.equal(sourceLabel('https://newsroom.churchofjesuschrist.org/article/2025-statistical-report'), '교회 뉴스룸 · 2025년 통계 보고서');
+  assert.equal(sourceLabel('https://www.churchofjesuschrist.org/learn/facts-statistics/south-korea?lang=eng'), '교회 사실과 통계 · 대한민국');
+  assert.equal(sourceLabel('https://www.thechurchnews.com/temples/2025/09/30/by-the-numbers/'), 'Church News (2025)');
+  const urls = [...Object.values(STATS).flatMap((s) => s.sources ?? []), ...(REGIONS.sources ?? []), ...REGIONS.rows.flatMap((r) => r.sources ?? [])];
+  for (const u of urls) { const l = sourceLabel(u); assert.ok(l && l.length <= 40 && !l.startsWith('http'), `${u} → ${l}`); }
+});

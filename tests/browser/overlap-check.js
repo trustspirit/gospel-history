@@ -17,7 +17,7 @@ export default () => {
   // station names are measured as boxes so CSS-generated text (the ' ›' hint) is included
   document.querySelectorAll('#map .st').forEach((el) => owners.push({ id: 'st:' + el.dataset.id, rects: boxes(el.querySelectorAll('.st-name, .st-date')), mark: el.querySelector('.st-mark') }));
   document.querySelectorAll('#map .zone-head').forEach((el) => owners.push({ id: 'zone:' + el.parentElement.id, rects: textRects(el) }));
-  document.querySelectorAll('#map .map-note').forEach((el, i) => owners.push({ id: 'note:' + el.textContent.slice(0, 12), rects: textRects(el) }));
+  document.querySelectorAll('#map .map-note').forEach((el, i) => owners.push({ id: 'note:' + el.textContent.slice(0, 12), rects: textRects(el), onLine: el.classList.contains('map-note-band') }));
 
   const hit = (a, b, pad = 0) => a.l < b.r + pad && a.r > b.l - pad && a.t < b.b + pad && a.b > b.t - pad;
   const problems = [];
@@ -34,6 +34,7 @@ export default () => {
       pts.push({ x: ctm.a * q.x + ctm.e, y: ctm.d * q.y + ctm.f + scrollY });
     }
     for (const o of owners) for (const r of o.rects) {
+      if (o.onLine) break; // band labels are written on their own line on purpose (as in the Church's chart)
       if (pts.some((q) => q.x + w > r.l && q.x - w < r.r && q.y + w > r.t && q.y - w < r.b)) {
         problems.push(`line ${p.dataset.line} × ${o.id}`);
         break;

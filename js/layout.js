@@ -68,6 +68,7 @@ export function layoutMap(eras, people, opts = {}) {
       stations.push({ id: p.id, p, lane: p.lane, zone: era.id, x: x[p.lane], y });
     }
     y = items.length ? y + rowStep(row) : Math.max(y, y0 + headOf(era.id) + o.empty);
+    y = Math.max(y, y0 + headOf(era.id) + (o.minBody?.[era.id] ?? 0)); // room for this era's world events (desktop column)
     zones.push({ id: era.id, era, y0, y1: y, head: headOf(era.id) });
   }
   const height = y + o.bottom;
@@ -130,10 +131,33 @@ export function recentWorld(world, year, n = 3) {
 }
 
 // Put world events beside the map at the height of their year; push down to avoid overlap.
-export function placeWorld(world, anchors, gap) {
-  let floor = -Infinity;
-  return [...world]
+const zoneAtY = (zones, y) => zones.find((z) => y >= z.y0 && y < z.y1) ?? (y < zones[0].y0 ? zones[0] : zones.at(-1));
+
+// How many world events fall in each zone (by the y of their year), to give crowded eras room.
+export function worldZoneCounts(world, map) {
+  const counts = {};
+  for (const w of world) { const z = zoneAtY(map.zones, yearToY(map.anchors, w.year)); counts[z.id] = (counts[z.id] ?? 0) + 1; }
+  return counts;
+}
+
+// Place world events next to their year, `gap` apart. With zones, each event stays inside the era its year
+// falls in: pushed down past its neighbours, then pulled back up if that would cross into the next era.
+export function placeWorld(world, anchors, gap, zones) {
+  const items = [...world]
     .map((w) => ({ w, ideal: yearToY(anchors, w.year) }))
-    .sort((a, b) => a.ideal - b.ideal || a.w.year - b.w.year)
-    .map((p) => { const y = Math.max(p.ideal, floor); floor = y + gap; return { ...p, y }; });
+    .sort((a, b) => a.ideal - b.ideal || a.w.year - b.w.year);
+  if (!zones) {
+    let floor = -Infinity;
+    return items.map((p) => { const y = Math.max(p.ideal, floor); floor = y + gap; return { ...p, y }; });
+  }
+  const out = [];
+  for (const z of zones) {
+    const group = items.filter((p) => zoneAtY(zones, p.ideal) === z);
+    let floor = z.y0;
+    const ys = group.map((p) => { const y = Math.max(p.ideal, floor); floor = y + gap; return y; });
+    let ceil = z.y1 - gap;
+    for (let i = ys.length - 1; i >= 0; i--) { ys[i] = Math.min(ys[i], ceil); ceil = ys[i] - gap; }
+    group.forEach((p, i) => out.push({ ...p, y: ys[i] }));
+  }
+  return out;
 }

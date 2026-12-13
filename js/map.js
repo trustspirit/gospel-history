@@ -75,6 +75,17 @@ export function linePaths(L, eras) {
     out.push({ id: 'babylon', d: `M${main} ${bab.y0} V${out0} H${side - 16} q16 0 16 16 V${back - 16} q0 16 -16 16 H${main + 10}`, color: ink.exile, w: 8, arrow: true });
   }
   L.persiaY = persiaY;
+  L.secondReturnY = back;
+  // Where "바벨론" / "바사" can be written along the loop (as in the Church's chart): the longest stretch with no station or arrow.
+  const marks = L.stations.filter((x) => x.lane === 'babylon').map((x) => [x.y - 18, x.y + 18]);
+  const arrows = [fall && [fall.y - LBL - 14, fall.y - LBL + 2], ret && [ret.y - LBL - 6, ret.y - LBL + 6]].filter(Boolean);
+  const freeSpot = (a, b, h) => {
+    const cuts = [...marks, ...arrows].filter(([s, e]) => e > a && s < b).sort((p, q) => p[0] - q[0]);
+    let best = null, from = a;
+    for (const [s, e] of [...cuts, [b, b]]) { if (s - from >= h && (!best || s - from > best[1] - best[0])) best = [from, s]; from = Math.max(from, e); }
+    return best ? Math.round((best[0] + best[1]) / 2) : null;
+  };
+  L.bandLabels = persiaY ? [['바벨론', freeSpot(out0 + 18, persiaY, 58), ink.exile], ['바사', freeSpot(persiaY, back - 18, 44), PERSIA_INK]].filter(([, y]) => y != null) : []; // the mid-400s return (Ezra, Nehemiah): labelled like the Church's chart
   // 586 BC: the rest of Judah is carried into Babylon (arrow into the loop, just above the fall-of-Jerusalem label)
   if (fall) out.push({ id: 'babylon-586', d: `M${main + 10} ${fall.y - LBL - 6} H${side - 12}`, color: ink.exile, w: 6, arrow: true });
   if (ret) out.push({ id: 'babylon-return', d: `M${side} ${ret.y - LBL} H${main + 10}`, color: persiaY ? PERSIA_INK : ink.exile, w: 6, arrow: true });
@@ -157,11 +168,11 @@ export function renderMap(root, L, eras) {
   });
 
   const notes = [
-    note(L.width - 6, L.spans.babylon.y0 - 30, '바벨론 →', 'tag-left', eraInk.exile),
     ...(L.spans.gather ? [note(L.width - 6, L.spans.gather.y0 + 4, '흩어진 지파 ↓', 'tag-left', ISRAEL_INK)] : []),
     // Divided kingdom: name both lines where they part, like the two platforms of a split.
     ...kingdomSigns(L, eraInk),
-    ...(L.persiaY ? [note(L.width - 6, L.persiaY - 10, '바사 ↓', 'tag-left', PERSIA_INK)] : []),
+    ...(L.secondReturnY ? [note(Math.round((L.x.main + L.x.side) / 2), L.secondReturnY - 38, '돌아옴\n400년대 중반', 'return', PERSIA_INK)] : []),
+    ...(L.bandLabels ?? []).map(([text, y, color]) => note(L.x.side, y, text, 'band', color)),
     ...L.stations.filter((x) => x.id === 'brother-of-jared').map((x) => note(L.x.main - 14, x.y - L.row - 10, '야렛인', 'tag-left', JAREDITE_INK)),
     note(L.x.main - 14, L.spans.bom.y0 - 10, '미대륙으로', 'tag-left', eraInk.bom),
     note(L.x.bom + 14, L.stations.find((x) => x.id === 'moroni').y + 46, '기록이 땅에 묻힘 · 1827년까지', 'bom', null, L.x.main - L.x.bom - 34),

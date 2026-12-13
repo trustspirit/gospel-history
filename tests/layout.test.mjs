@@ -118,3 +118,19 @@ test('a branch station never shares the row where its branch rejoins (Esther sta
   const by = Object.fromEntries(L.stations.map((s) => [s.id, s]));
   assert.ok(by.esther.y < by.ezra.y);
 });
+
+test('desktop world column: every event stays inside its own era (no 1392 beside 1820) and none overlap', async () => {
+  const { placeWorld, worldZoneCounts } = await import('../js/layout.js');
+  const GAP = 58;
+  const probe = layoutMap(ERAS, PEOPLE, { width: 760 });
+  const counts = worldZoneCounts(WORLD, probe);
+  const L = layoutMap(ERAS, PEOPLE, { width: 760, minBody: Object.fromEntries(Object.entries(counts).map(([id, n]) => [id, n * GAP])) });
+  const placed = placeWorld(WORLD, L.anchors, GAP, L.zones);
+  const zoneAt = (y) => L.zones.find((z) => y >= z.y0 && y < z.y1) ?? L.zones.at(-1);
+  for (const p of placed) {
+    const z = zoneAt(p.ideal);
+    assert.ok(p.y >= z.y0 && p.y + GAP <= z.y1 + 1, `${p.w.id} (${p.w.year}) placed outside ${z.id}`);
+  }
+  const ys = placed.map((p) => p.y).sort((a, b) => a - b);
+  for (let i = 1; i < ys.length; i++) assert.ok(ys[i] - ys[i - 1] >= GAP - 0.5, 'overlap');
+});

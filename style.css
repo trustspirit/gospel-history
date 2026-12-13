@@ -131,6 +131,9 @@ button { font: inherit; color: inherit; }
 .map-note.map-note-tag-left { translate: -100% 0; }
 .map-note-kingdom { font-weight: 700; font-size: 13.5px; line-height: 1; color: #fff; background: var(--c); padding: 6px 9px; translate: -50% 0; white-space: nowrap; z-index: 2; }
 .map-note-kingdom-left { translate: -100% 0; }
+.map-note-return { font: 600 11.5px/1.25 var(--mono); color: var(--c); background: var(--bg, #fff); padding: 2px 3px; translate: -50% 0; text-align: center; width: max-content; white-space: pre; }
+@media (max-width: 359px) { .map-note-return { font-size: 10px; letter-spacing: -0.5px; } }
+.map-note-band { writing-mode: vertical-rl; text-orientation: upright; font-weight: 700; font-size: 12.5px; line-height: 1; letter-spacing: 1px; color: #fff; background: var(--c); padding: 6px 3px; translate: -50% -50%; z-index: 2; }
 .map-note-tag { font: 600 12px/1 var(--mono); color: var(--c); background: #fff; padding: 3px 5px; border: 1.5px solid var(--c); translate: -50% 0; white-space: nowrap; }
 
 /* ---------- Playhead (inside the map: above lines, below labels) ---------- */
@@ -214,7 +217,10 @@ button { font: inherit; color: inherit; }
 .ss-regions:hover, .zone-action:hover { background: #111; color: #fff; }
 .zone-head { pointer-events: auto; z-index: 3; }
 .ss-foot { margin: 12px 0 0; font-size: 12.5px; color: var(--mute); }
-.ss-sources { margin: 14px 0 0; font-size: 12px; color: var(--mute); }
+.ss-sources { margin: 14px 0 0; font-size: 12.5px; color: var(--mute); }
+.ss-sources-title { margin: 0 0 4px; font-weight: 600; }
+.ss-sources-list { margin: 0; padding-left: 1.4em; line-height: 1.6; }
+.ss-sources-list a { color: inherit; overflow-wrap: anywhere; }
 .rs-scroll { overflow-x: auto; margin: 4px -20px 0; padding: 0 20px; }
 .rs-table { border-collapse: collapse; width: 100%; min-width: 480px; font-size: 14px; }
 .rs-table th, .rs-table td { padding: 8px 6px; border-bottom: 1px solid var(--hair); text-align: right; white-space: nowrap; }

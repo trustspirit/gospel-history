@@ -113,13 +113,50 @@ export function regionSection(R) {
   return wrap;
 }
 
+const REGION_KO = { africa: '아프리카', asia: '아시아', europe: '유럽', 'north-america': '북아메리카', oceania: '오세아니아', 'south-america': '남아메리카', 'south-korea': '대한민국' };
+const PUB_KO = { ensign: '엔사인', liahona: '리아호나', 'general-conference': '연차 대회', 'new-era': '뉴 에라' };
+const NEWSROOM_KO = {
+  '2025-statistical-report': '2025년 통계 보고서',
+  'compare-church-statistical-reports-from-2022-to-2024': '2022–2024년 통계 비교',
+  'a-look-back-at-100-years-of-missionary-training-centers': '선교사 훈련원 100년',
+  'church-lowers-age-requirement-for-missionary-service': '선교사 봉사 나이 조정',
+};
+
+// A short, readable name for a source link (the URL stays in the link and its tooltip).
+export function sourceLabel(url) {
+  let u;
+  try { u = new URL(url); } catch { return url; }
+  const host = u.hostname.replace(/^www\./, '');
+  const parts = u.pathname.split('/').filter(Boolean);
+  const year = (u.pathname.match(/\/((?:19|20)\d\d)\//) ?? [])[1];
+  const report = u.pathname.match(/statistical-report-(\d{4})/);
+  if (report) {
+    const pub = parts.find((x) => PUB_KO[x]);
+    return `${report[1]}년 통계 보고서${pub ? ` (${PUB_KO[pub]} ${year ?? ''})`.replace(' )', ')') : ''}`;
+  }
+  if (host === 'newsroom.churchofjesuschrist.org') return `교회 뉴스룸 · ${NEWSROOM_KO[parts.at(-1)] ?? parts.at(-1).replace(/-/g, ' ')}`;
+  if (parts[0] === 'learn' && parts[1] === 'facts-statistics') return `교회 사실과 통계 · ${REGION_KO[parts[2]] ?? parts[2]}`;
+  if (parts[0] === 'temples' && parts[1] === 'details') return `성전 정보 · ${parts[2].includes('busan') ? '부산 한국 성전' : parts[2].includes('seoul') ? '서울 한국 성전' : parts[2].replace(/-/g, ' ')}`;
+  if (parts.includes('new-era')) return `뉴 에라 (${year ?? ''})`.replace(' ()', '');
+  if (host === 'thechurchnews.com') return `Church News${year ? ` (${year})` : ''}`;
+  if (host === 'deseret.com') return `Deseret News${year ? ` (${year})` : ''}`;
+  if (host === 'en.wikipedia.org') return '위키백과 · 성전 목록';
+  if (host === 'churchofjesuschristtemples.org') return '성전 통계 (churchofjesuschristtemples.org)';
+  return host;
+}
+
 function sourceList(urls) {
-  const p = node('p', 'ss-sources', '출처 ');
-  urls.forEach((u, i) => {
-    const a = node('a', null, String(i + 1));
+  const wrap = node('div', 'ss-sources');
+  wrap.append(node('p', 'ss-sources-title', '출처'));
+  const ol = node('ol', 'ss-sources-list');
+  for (const u of urls) {
+    const a = node('a', null, sourceLabel(u));
     a.href = u; a.target = '_blank'; a.rel = 'noopener';
     a.title = u;
-    p.append(i ? ' · ' : '', a);
-  });
-  return p;
+    const li = node('li');
+    li.append(a);
+    ol.append(li);
+  }
+  wrap.append(ol);
+  return wrap;
 }
