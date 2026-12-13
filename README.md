@@ -1,4 +1,4 @@
-# Prophets Timeline (선지자의 계보)
+# Prophets Timeline
 
 An interactive transit-map timeline of prophets from Adam to today — Old Testament, New Testament, Book of Mormon and the Restoration — shown alongside world history from the same period. The interface is in Korean.
 
