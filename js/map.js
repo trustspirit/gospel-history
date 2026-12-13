@@ -175,6 +175,15 @@ export function renderMap(root, L, eras) {
       h('span', { class: 'st-date' }, personDate(p))));
   });
 
+  // Smaller events: a dot on the line and one short line of text; tapping opens the president they belong to.
+  const ticks = (L.ticks ?? []).map((t) => h('button', {
+    type: 'button', class: 'tk', 'data-id': t.id, 'data-owner': t.owner,
+    style: `left:${t.x}px;top:${t.y}px;--c:${eraInk[t.zone]};--bg:${zoneBg[t.zone]};--label-max:${Math.max(40, t.labelMax)}px`,
+    'aria-label': `${t.year}년, ${t.text}`,
+  },
+  h('span', { class: 'tk-mark', 'aria-hidden': 'true' }),
+  h('span', { class: 'tk-label', 'aria-hidden': 'true' }, h('span', { class: 'tk-year' }, String(t.year)), t.text)));
+
   const notes = [
     ...(L.spans.gather ? [note(L.width - 6, L.spans.gather.y0 + 4, '흩어진 지파 ↓', 'tag-left', ISRAEL_INK)] : []),
     // Divided kingdom: name both lines where they part, like the two platforms of a split.
@@ -190,8 +199,12 @@ export function renderMap(root, L, eras) {
   ];
 
   const playhead = h('div', { class: 'playhead', 'aria-hidden': 'true' });
-  root.replaceChildren(...zones, svg, playhead, ...notes, ...stations);
-  return { clipRect, playhead, stations: L.stations.map((x, i) => ({ y: x.y, el: stations[i], id: x.id, person: x.p, zone: x.zone })) };
+  root.replaceChildren(...zones, svg, playhead, ...notes, ...ticks, ...stations);
+  return {
+    clipRect, playhead,
+    stations: L.stations.map((x, i) => ({ y: x.y, el: stations[i], id: x.id, person: x.p, zone: x.zone })),
+    ticks: (L.ticks ?? []).map((t, i) => ({ y: t.y, el: ticks[i], id: t.id })),
+  };
 }
 
 function kingdomSigns(L, eraInk) {

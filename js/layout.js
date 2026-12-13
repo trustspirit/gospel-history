@@ -22,7 +22,24 @@ export function laneX(width) {
 // Year a person is placed at on the line: `at` overrides `from` where a chart orders people differently.
 export const placeYear = (p) => p.at ?? p.from;
 
-const DEFAULTS = { row: 64, head: 132, empty: 150, top: 24, bottom: 160, sameRowYears: 25 };
+const DEFAULTS = { row: 64, head: 132, empty: 150, top: 24, bottom: 160, sameRowYears: 25, tickH: 18 };
+
+// Smaller events drawn as ticks on the main line between stations: the dated events of the Restoration-era
+// presidents, minus those the map already shows as a station (an event's third element names that station).
+const TICK_ERAS = new Set(['restoration']);
+export function ticksFrom(events, people) {
+  const byId = new Map(people.map((p) => [p.id, p]));
+  const out = [];
+  for (const [owner, list] of Object.entries(events)) {
+    const p = byId.get(owner);
+    if (!p || !TICK_ERAS.has(p.era) || p.role !== 'prophet' || p.lane !== 'main') continue;
+    list.forEach(([year, text, shownBy], i) => { if (year != null && !shownBy) out.push({ id: `${owner}:${i}`, owner, era: p.era, year, text }); });
+  }
+  return out.sort((a, b) => a.year - b.year);
+}
+
+// Vertical room between rows: a station's label is 44px tall, centred on its row; a tick is one or more short lines.
+const STATION_HALF = 22, TICK_GAP = 5;
 
 export function layoutMap(eras, people, opts = {}) {
   const o = { ...DEFAULTS, ...opts };
@@ -39,17 +56,38 @@ export function layoutMap(eras, people, opts = {}) {
   let y = o.top;
 
   // On phones the Book of Mormon column is narrow and its labels wrap: give those rows more room.
-  const rowStep = (r) => o.row + ((r?.lanes.has('bom') || r?.lanes.has('jaredite')) && o.width < 420 ? 18 : 0) + (o.width < 360 ? 14 : 0); // very small phones: labels wrap more
+  const stationStep = (r) => o.row + ((r?.lanes.has('bom') || r?.lanes.has('jaredite')) && o.width < 420 ? 18 : 0) + (o.width < 360 ? 14 : 0); // very small phones: labels wrap more
+  // From a row down to the next station: a tick row only needs its own half height plus a station's half.
+  const rowStep = (r) => (r?.tick ? r.h / 2 + TICK_GAP + STATION_HALF + 3 : stationStep(r));
+  // From a row down to a tick of height h: a row with branch lanes keeps a full step (lines bend through it).
+  const stepToTick = (r, h) => (r.tick ? r.h / 2 + TICK_GAP + h / 2 : [...r.lanes].some((l) => l !== 'main') ? stationStep(r) : STATION_HALF + TICK_GAP + 3 + h / 2);
   const headOf = (id) => Math.max(o.head, o.heads?.[id] ?? 0);
+  const ticks = [];
   for (const era of zonesEras) {
     const y0 = y;
     y += headOf(era.id);
     const items = people
       .filter((p) => zoneOf(p) === era.id)
       .sort((a, b) => placeYear(a) - placeYear(b) || LANE_ORDER[a.lane] - LANE_ORDER[b.lane]);
+    // Ticks go in by year. On a tie with a president who starts that year, a tick of the president before stays above him;
+    // other stations of that year (events, or the tick's own president) come first.
+    const zoneTicks = (o.ticks ?? []).filter((t) => t.era === era.id);
+    for (const t of zoneTicks) {
+      const i = items.findIndex((p) => !p.tick && (placeYear(p) > t.year || (placeYear(p) === t.year && p.role === 'prophet' && p.id !== t.owner)));
+      const at = i === -1 ? items.length : i;
+      // keep ticks of the same year in their given order: insert after any tick already placed before `at`
+      items.splice(at, 0, { tick: true, t });
+    }
     let row = null;
     const inZone = new Set();
     for (const p of items) {
+      if (p.tick) {
+        const h = o.tickHeights?.[p.t.id] ?? o.tickH;
+        if (row) y += stepToTick(row, h);
+        row = { tick: true, h, year: p.t.year, lanes: new Set(['main']), solo: true };
+        ticks.push({ ...p.t, zone: era.id, x: x.main, y, h });
+        continue;
+      }
       // a branch that leaves at a zone's start (Israel) begins on the zone's first row; one that leaves at a station starts a row below it
       const startsBranch = p.lane in BRANCHES && !placed.has(p.lane) && !BRANCHES[p.lane].from.startsWith('zone:');
       // a side lane coming back in a later era (the gathering of Israel) gets a row to itself
@@ -95,10 +133,13 @@ export function layoutMap(eras, people, opts = {}) {
       s.labelMax = (sideActive(s.y) ? x.side : o.width) - x.main - PAD * 2 - (wideNeighbour ? 12 : 0);
     }
   }
+  // Ticks only sit where no branch is running beside them (see stepToTick), so they may use the full width.
+  for (const t of ticks) t.labelMax = o.width - x.main - PAD * 2;
 
   // Year ↔ y anchors: stations plus zone edges, kept strictly increasing in both.
   const raw = [
     ...stations.filter((s) => !s.p.dateLabel).map((s) => ({ year: placeYear(s.p), y: s.y })), // undated people (Jaredites) don't set the clock
+    ...ticks.map((t) => ({ year: t.year, y: t.y })),
     ...zones.flatMap((z) => [{ year: z.era.from, y: z.y0 + z.head / 2 }, { year: z.era.to, y: z.y1 }]),
   ].sort((a, b) => a.y - b.y || a.year - b.year);
   const anchors = [];
@@ -107,7 +148,7 @@ export function layoutMap(eras, people, opts = {}) {
     if (!last || (a.year > last.year && a.y > last.y)) anchors.push(a);
   }
 
-  return { width: o.width, height, x, zones, stations, spans, anchors, row: o.row };
+  return { width: o.width, height, x, zones, stations, ticks, spans, anchors, row: o.row };
 }
 
 function interp(list, v, from, to) {

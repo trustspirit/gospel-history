@@ -267,6 +267,23 @@ button { font: inherit; color: inherit; }
 .sheet-jump { display: inline-block; margin-top: 16px; font-weight: 700; }
 .sheet.is-christ .sheet-title { color: #7a5800; }
 
+/* ---------- Ticks: smaller events between stations ---------- */
+.tk {
+  position: absolute; display: block; width: calc(var(--label-max) + 34px); translate: 0 -50%;
+  margin: 0 0 0 -17px; padding: 0 0 0 34px; border: 0; background: none; text-align: left; cursor: pointer; z-index: 2;
+  font: 400 12.5px/18px var(--sans); color: #bdbdbd;
+}
+.tk-mark {
+  position: absolute; left: 17px; top: 50%; width: 9px; height: 9px; translate: -50% -50%;
+  background: #fff; border: 2px solid var(--ghost); border-radius: 50%; transition: border-color .35s;
+}
+.tk-label { display: block; width: fit-content; background: var(--bg, #fff); padding-right: 2px; transition: color .35s; }
+.tk-year { margin-right: 5px; font: 500 10.5px/18px var(--mono); color: #c8c8c8; }
+.tk:hover .tk-label { text-decoration: underline; text-underline-offset: 3px; }
+.tk.is-reached .tk-mark { border-color: var(--c); }
+.tk.is-reached .tk-label { color: #555; }
+.tk.is-reached .tk-year { color: var(--mute); }
+
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }

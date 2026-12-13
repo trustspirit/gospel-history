@@ -31,6 +31,7 @@ export function mountTime({ mapEl, map, drawn, world, ui, reducedMotion }) {
       const on = drawn.stations[i].y <= y + 2;
       drawn.stations[i].el.classList.toggle('is-reached', on);
     }
+    for (const t of drawn.ticks ?? []) t.el.classList.toggle('is-reached', t.y <= y + 2);
     const reached = drawn.stations.filter((s) => s.y <= y + 2);
     const newest = reached.at(-1);
     if (newest && reached.length - 1 !== reachedUpTo) {

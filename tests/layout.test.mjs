@@ -134,3 +134,58 @@ test('desktop world column: every event stays inside its own era (no 1392 beside
   const ys = placed.map((p) => p.y).sort((a, b) => a - b);
   for (let i = 1; i < ys.length; i++) assert.ok(ys[i] - ys[i - 1] >= GAP - 0.5, 'overlap');
 });
+
+test('ticks: dated events of Restoration presidents, minus those the map already shows as a station', async () => {
+  const { ticksFrom } = await import('../js/layout.js');
+  const { EVENTS } = await import('../data/events.js');
+  const ticks = ticksFrom(EVENTS, PEOPLE);
+  const ids = new Set(PEOPLE.map((p) => p.id));
+  assert.ok(ticks.length >= 20);
+  for (const t of ticks) {
+    const owner = PEOPLE.find((p) => p.id === t.owner);
+    assert.equal(owner.era, 'restoration');
+    assert.equal(owner.role, 'prophet');
+    assert.equal(typeof t.year, 'number');
+  }
+  assert.ok(ticks.some((t) => t.text.includes('지혜의 말씀')));
+  assert.ok(!ticks.some((t) => t.text === '교회 조직'), 'shown as a station already');
+  for (const list of Object.values(EVENTS)) for (const [, , shownBy] of list) if (shownBy) assert.ok(ids.has(shownBy), shownBy);
+});
+
+test('ticks sit on the main line in year order, between stations, each on a row of its own', async () => {
+  const { ticksFrom } = await import('../js/layout.js');
+  const { EVENTS } = await import('../data/events.js');
+  const ticks = ticksFrom(EVENTS, PEOPLE);
+  const L = layoutMap(ERAS, PEOPLE, { width: 390, ticks });
+  assert.equal(L.ticks.length, ticks.length);
+  const items = [...L.stations.map((s) => ({ y: s.y, year: placeYear(s.p), id: s.id })), ...L.ticks.map((t) => ({ y: t.y, year: t.year, id: t.id, tick: true }))]
+    .filter((x) => L.zones.find((z) => z.id === 'restoration').y0 <= x.y)
+    .sort((a, b) => a.y - b.y);
+  for (let i = 1; i < items.length; i++) {
+    assert.ok(items[i].year >= Math.floor(items[i - 1].year), `${items[i - 1].id} → ${items[i].id}`);
+    assert.ok(items[i].y - items[i - 1].y >= 18, `${items[i - 1].id} and ${items[i].id} too close`);
+  }
+  for (const t of L.ticks) assert.equal(t.x, L.x.main);
+  // the map still reads year → y in order
+  for (let i = 1; i < L.anchors.length; i++) assert.ok(L.anchors[i].y > L.anchors[i - 1].y && L.anchors[i].year > L.anchors[i - 1].year);
+});
+
+test('measured tick heights give taller ticks more room', async () => {
+  const { ticksFrom } = await import('../js/layout.js');
+  const { EVENTS } = await import('../data/events.js');
+  const ticks = ticksFrom(EVENTS, PEOPLE);
+  const a = layoutMap(ERAS, PEOPLE, { width: 390, ticks });
+  const b = layoutMap(ERAS, PEOPLE, { width: 390, ticks, tickHeights: { [ticks[0].id]: 54 } });
+  assert.ok(b.height > a.height);
+});
+
+test('a tick from the year a new president starts stays above him when it belongs to the one before', async () => {
+  const { ticksFrom } = await import('../js/layout.js');
+  const { EVENTS } = await import('../data/events.js');
+  const L = layoutMap(ERAS, PEOPLE, { width: 390, ticks: ticksFrom(EVENTS, PEOPLE) });
+  const st = (id) => L.stations.find((s) => s.id === id);
+  const dc138 = L.ticks.find((t) => t.owner === 'joseph-f-smith' && t.year === 1918);
+  assert.ok(dc138.y < st('heber-j-grant').y);
+  const benson = L.ticks.find((t) => t.owner === 'ezra-taft-benson' && t.year === 1985);
+  assert.ok(benson.y > st('ezra-taft-benson').y);
+});

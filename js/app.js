@@ -2,7 +2,7 @@ import { ERAS } from '../data/eras.js';
 import { PEOPLE } from '../data/people.js';
 import { WORLD } from '../data/world.js';
 import { formatYear } from './model.js';
-import { layoutMap, placeWorld, yearToY, worldZoneCounts } from './layout.js';
+import { layoutMap, placeWorld, yearToY, worldZoneCounts, ticksFrom } from './layout.js';
 import { renderMap } from './map.js';
 import { mountTime } from './time.js';
 import { createSheet } from './sheet.js';
@@ -63,6 +63,7 @@ ui.stats = { panel: createStatsPanel(document.getElementById('stats-panel'), red
 
 let time = null;
 let builtFor = 0;
+const TICKS = ticksFrom(EVENTS, PEOPLE);
 
 function build() {
   const width = wide() ? 620 : Math.min(mapEl.parentElement.clientWidth, 640);
@@ -70,13 +71,15 @@ function build() {
   builtFor = width;
   const keepYear = time && time.isInMap() ? time.currentYear() : null;
   // Measure each era header at this width so stations always start below it.
-  const probe = layoutMap(ERAS, PEOPLE, { width });
+  const probe = layoutMap(ERAS, PEOPLE, { width, ticks: TICKS });
   renderMap(mapEl, probe, ERAS);
+  // Ticks whose text wraps at this width get the room of their measured height.
+  const tickHeights = Object.fromEntries([...mapEl.querySelectorAll('.tk')].map((el) => [el.dataset.id, el.offsetHeight]));
   const heads = Object.fromEntries([...mapEl.querySelectorAll('.zone')].map((z) => [z.id, z.querySelector('.zone-head').offsetHeight + 24 + 40 + (z.id === 'restoration' && REGIONS ? 56 : 0) + (z.id === 'divided' ? 100 : 0)]));
   // Desktop: eras with many world events (e.g. the long, compressed Apostasy) get the height to show them beside their years.
   const WGAP = 58;
   const minBody = wide() ? Object.fromEntries(Object.entries(worldZoneCounts(WORLD, probe)).map(([id, n]) => [id, n * WGAP + 16])) : undefined;
-  const map = layoutMap(ERAS, PEOPLE, { width, head: 120, heads, row: wide() ? 66 : 64, minBody });
+  const map = layoutMap(ERAS, PEOPLE, { width, head: 120, heads, row: wide() ? 66 : 64, minBody, ticks: TICKS, tickHeights });
   const drawn = renderMap(mapEl, map, ERAS);
   const head = mapEl.querySelector('#restoration .zone-head');
   const btn = document.createElement('button');
@@ -133,6 +136,8 @@ if (!seen()) {
 mapEl.addEventListener('click', (e) => {
   const st = e.target.closest('.st');
   if (st) { time.stop(); dismissCoach(); sheet.open(st.dataset.id); }
+  const tk = e.target.closest('.tk');
+  if (tk) { time.stop(); dismissCoach(); sheet.open(tk.dataset.owner); }
 });
 
 function goHash(smooth) {
