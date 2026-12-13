@@ -39,17 +39,10 @@ export function mountTime({ mapEl, map, drawn, world, ui, reducedMotion }) {
     }
 
     const before = nowY() < 0;
-    // The playhead only appears while it is over the map, and only as wide as the map (+ world column).
+    // The playhead lives inside the map (above lines, below labels) and only shows over the map.
     const inMap = nowY() >= -20 && nowY() <= map.height + 20;
-    ui.playhead.classList.toggle('is-on', inMap);
-    if (inMap) {
-      const r = mapEl.parentElement.getBoundingClientRect();
-      const m = mapEl.getBoundingClientRect();
-      const col = mapEl.nextElementSibling?.getBoundingClientRect();
-      const right = col && col.width ? col.right : m.right;
-      ui.playhead.style.left = `${Math.max(r.left, m.left - 8)}px`;
-      ui.playhead.style.width = `${right - Math.max(r.left, m.left - 8)}px`;
-    }
+    drawn.playhead.classList.toggle('is-on', inMap);
+    drawn.playhead.style.top = `${y}px`;
     const year = yToYear(map.anchors, y);
     const zone = map.zones.find((z) => y >= z.y0 && y < z.y1) ?? map.zones.at(-1);
     ui.year.textContent = before ? '—' : formatYear(year).replace('년', '');
@@ -121,7 +114,7 @@ export function mountTime({ mapEl, map, drawn, world, ui, reducedMotion }) {
     requestAnimationFrame(tick);
   }
   function play() {
-    if (nowY() >= map.height - 4) scrollTo({ top: scrollForY(0) });
+    if (nowY() >= map.height - 4 || nowY() < 0) scrollTo({ top: scrollForY(0) });
     playing = true; last = 0;
     ui.play.setAttribute('aria-pressed', 'true');
     ui.play.querySelector('.play-label').textContent = '멈춤';

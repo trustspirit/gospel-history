@@ -103,13 +103,14 @@ export function renderMap(root, L, eras) {
   svg.append(ghost, live);
 
   const eraInk = Object.fromEntries(eras.map((e) => [e.id, e.ink]));
+  const zoneBg = Object.fromEntries(L.zones.map((z, i) => [z.id, i % 2 ? '#f6f6f6' : '#ffffff']));
   const stations = L.stations.map((x) => {
     const p = x.p;
     const color = p.lane === 'israel' ? ISRAEL_INK : eraInk[p.lane === 'bom' ? 'bom' : x.zone];
     const side = p.lane === 'bom' ? 'bom' : p.lane === 'israel' || p.lane === 'babylon' ? 'side' : 'main';
     return h('button', {
       type: 'button', class: `st st-${p.role} st-lane-${side}`, 'data-id': p.id,
-      style: `left:${x.x}px;top:${x.y}px;--c:${color};--label-max:${Math.max(40, x.labelMax)}px`,
+      style: `left:${x.x}px;top:${x.y}px;--c:${color};--bg:${zoneBg[x.zone]};--label-max:${Math.max(40, x.labelMax)}px`,
       'aria-label': `${p.name}, ${ROLE_LABEL[p.role]}, ${formatRange(p.from, p.to, p.approx)}`,
     },
     h('span', { class: 'st-mark', 'aria-hidden': 'true' }),
@@ -124,8 +125,9 @@ export function renderMap(root, L, eras) {
     note(L.x.bom + 14, L.stations.find((x) => x.id === 'moroni').y + 46, '기록이 땅에 묻힘 · 1827년까지', 'bom', null, L.x.main - L.x.bom - 34),
   ];
 
-  root.replaceChildren(...zones, svg, ...notes, ...stations);
-  return { clipRect, stations: L.stations.map((x, i) => ({ y: x.y, el: stations[i], id: x.id, person: x.p, zone: x.zone })) };
+  const playhead = h('div', { class: 'playhead', 'aria-hidden': 'true' });
+  root.replaceChildren(...zones, svg, playhead, ...notes, ...stations);
+  return { clipRect, playhead, stations: L.stations.map((x, i) => ({ y: x.y, el: stations[i], id: x.id, person: x.p, zone: x.zone })) };
 }
 
 function note(x, y, text, kind, color, maxW) {

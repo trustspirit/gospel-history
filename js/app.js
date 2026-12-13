@@ -44,7 +44,6 @@ const ui = {
   slider: document.querySelector('.slider'),
   play: document.querySelector('.play'),
   start: document.querySelector('.start'),
-  playhead: document.querySelector('.playhead'),
 };
 
 const peopleById = Object.fromEntries(PEOPLE.map((p) => [p.id, p]));

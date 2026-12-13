@@ -9,6 +9,7 @@ const FIELDS = [
   ['wardsBranches', '와드·지부'],
 ];
 const nf = new Intl.NumberFormat('ko-KR');
+const compact = new Intl.NumberFormat('ko-KR', { notation: 'compact', maximumFractionDigits: 1 });
 
 export const fmt = (v) => (v == null ? '—' : nf.format(v));
 
@@ -20,15 +21,16 @@ const node = (tag, cls, text) => {
 };
 
 // Animate a number change inside el (respects reduced motion).
-function countTo(el, from, to, reduced) {
+function countTo(el, from, to, reduced, short = false) {
+  const f = (v) => (short && v >= 100000 ? compact.format(v) : fmt(v));
   if (to == null) { el.textContent = '—'; return; }
-  if (reduced || from == null || from === to) { el.textContent = fmt(to); return; }
+  if (reduced || from == null || from === to) { el.textContent = f(to); return; }
   const t0 = performance.now();
   const dur = 700;
   const step = (t) => {
     const k = Math.min(1, (t - t0) / dur);
     const e = 1 - (1 - k) ** 3;
-    el.textContent = fmt(Math.round(from + (to - from) * e));
+    el.textContent = f(Math.round(from + (to - from) * e));
     if (k < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -50,7 +52,7 @@ export function createStatsPanel(root, reduced) {
   return {
     show(president, s) {
       title.textContent = `교회 현황 · ${president.name} 회장 재임 말${s.asOf ? ` (${s.asOf}년)` : ''}`;
-      for (const key of Object.keys(cells)) countTo(cells[key], prev?.[key] ?? null, s[key], reduced);
+      for (const key of Object.keys(cells)) countTo(cells[key], prev?.[key] ?? null, s[key], reduced, key === 'membership');
       prev = s;
     },
   };
@@ -79,6 +81,7 @@ export function statsSection(s, { onRegions } = {}) {
     b.addEventListener('click', onRegions);
     wrap.append(b);
   }
+  wrap.append(node('p', 'ss-foot', '운영 성전 수는 교회의 공식 성전 번호 기준입니다(커틀랜드·나부 초기 성전 제외). 1977년 이전 전임 선교사 수는 공식 집계가 없어 비워 두었습니다.'));
   if (s.sources?.length) wrap.append(sourceList(s.sources));
   return wrap;
 }
@@ -103,18 +106,18 @@ export function regionSection(R) {
   const scroller = node('div', 'rs-scroll');
   scroller.append(table);
   wrap.append(scroller);
-  if (R.note) wrap.append(node('p', 'rs-note', R.note));
+  wrap.append(node('p', 'rs-note', R.note ?? '교회 통계의 대륙 구분을 따랐습니다. 북아메리카에는 멕시코·중앙아메리카·카리브가 포함됩니다. 성전 수에는 리노베이션 중인 성전도 포함됩니다.'));
   if (R.sources?.length) wrap.append(sourceList(R.sources));
   return wrap;
 }
 
 function sourceList(urls) {
-  const p = node('p', 'ss-sources', '출처: ');
+  const p = node('p', 'ss-sources', '출처 ');
   urls.forEach((u, i) => {
-    const a = node('a', null, new URL(u).hostname.replace(/^www\./, ''));
+    const a = node('a', null, String(i + 1));
     a.href = u; a.target = '_blank'; a.rel = 'noopener';
-    if (i) p.append(', ');
-    p.append(a);
+    a.title = u;
+    p.append(i ? ' · ' : '', a);
   });
   return p;
 }

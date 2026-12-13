@@ -51,3 +51,19 @@ test('key events: known people only, years ascending where given, short text', a
   const presidents = PEOPLE.filter((p) => p.era === 'restoration' && p.role === 'prophet');
   for (const p of presidents) assert.ok(EVENTS[p.id]?.length, `${p.id} has no events`);
 });
+
+test('statistics: one entry per president, integers or null, membership grows', async () => {
+  const { STATS, REGIONS } = await import('../data/stats.js');
+  const presidents = PEOPLE.filter((p) => p.era === 'restoration' && p.role === 'prophet').map((p) => p.id);
+  assert.deepEqual(Object.keys(STATS).sort(), [...presidents].sort());
+  const keys = ['membership', 'templesOperating', 'templesAnnounced', 'missionaries', 'missions', 'stakes', 'wardsBranches'];
+  let prev = 0;
+  for (const id of presidents) {
+    const s = STATS[id];
+    for (const k of keys) assert.ok(s[k] === null || Number.isInteger(s[k]), `${id}.${k}`);
+    assert.ok(s.membership > prev, `${id} membership`);
+    prev = s.membership;
+    assert.ok(s.sources?.length, `${id} has sources`);
+  }
+  assert.ok(REGIONS.rows.some((r) => r.id === 'korea'));
+});
