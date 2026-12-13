@@ -185,7 +185,7 @@ export function renderMap(root, L, eras) {
     note(L.x.main - 14, L.spans.bom.y0 - 10, '미대륙으로', 'tag-left', eraInk.bom),
     // Name the two thin record tracks where they start (see lines(): Mulek's people, the Jaredites' 24 plates)
     ...L.stations.filter((x) => x.id === 'mulek').map((x) => note(L.x.bom + 14, x.y - 8, '뮬레크 일행 ↓\n모사이야 일세 때 합류', 'track-up', eraInk.bom, L.x.main - L.x.bom - 34)),
-    ...L.stations.filter((x) => x.id === 'ether').map((x) => note(L.x.bom + 14, x.y + (L.width < 600 ? 26 : 22), `↓ 24개 금판${L.width < 600 ? '\n' : ' · '}모사이야 왕이 번역`, 'track', JAREDITE_INK, L.x.main - L.x.bom - 34)),
+    ...L.stations.filter((x) => x.id === 'ether').map((x) => note(L.x.bom + 14, x.y - 26, '이더의 24개 금판 ↓\n모사이야 왕이 번역', 'track-up', JAREDITE_INK, L.x.main - L.x.bom - 34)),
     note(L.x.bom + 14, L.stations.find((x) => x.id === 'moroni').y + 46, '기록이 땅에 묻힘 · 1827년까지', 'bom', null, L.x.main - L.x.bom - 34),
   ];
 

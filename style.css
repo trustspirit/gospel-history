@@ -92,7 +92,7 @@ button { font: inherit; color: inherit; }
 
 .st.is-reached .st-mark { border-color: var(--c); }
 .st.is-reached .st-name { color: var(--ink); }
-.st.is-reached .st-name::after { content: ' ›'; font-weight: 700; color: var(--c); }
+.st.is-reached .st-name::after { content: '\00a0›'; font-weight: 700; color: var(--c); }
 .st.is-current .st-name { text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .st.is-reached .st-date { color: var(--mute); }
 .st.is-current .st-mark { scale: 1.3; }
