@@ -1,0 +1,70 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { formatYear, formatRange, validate, groupByEra, eraTicks } from '../js/model.js';
+
+const URL_OK = 'https://www.churchofjesuschrist.org/study/scriptures/ot/gen/12?lang=kor';
+
+test('formatYear handles BC/AD and approx', () => {
+  assert.equal(formatYear(-2000, true), '약 주전 2000년');
+  assert.equal(formatYear(30), '주후 30년');
+  assert.equal(formatYear(1830), '1830년');
+  assert.equal(formatYear(-586), '주전 586년');
+});
+
+test('formatRange shares era prefix and crosses BC/AD boundary', () => {
+  assert.equal(formatRange(-1000, -961), '주전 1000–961년');
+  assert.equal(formatRange(-4, 30), '주전 4년–주후 30년');
+  assert.equal(formatRange(1830, 1844), '1830–1844년');
+  assert.equal(formatRange(-2000, undefined, true), '약 주전 2000년');
+  assert.equal(formatRange(-4000, -1700, true), '약 주전 4000–1700년');
+  assert.equal(formatRange(400, 1830), '주후 400–1830년');
+  assert.equal(formatRange(2025, null), '2025년–');
+});
+
+const base = () => ({
+  eras: [{ id: 'a', name: 'A', group: 'ot', from: -2000, to: -1000, color: '#000', layout: 'single' }],
+  people: [{ id: 'p', name: 'P', era: 'a', role: 'prophet', lane: 'main', from: -1500, summary: 's', refs: [{ label: 'x', url: URL_OK }] }],
+  world: [{ id: 'w', era: 'a', year: -1200, region: 'korea', text: 't' }],
+});
+
+test('validate accepts good data', () => {
+  assert.deepEqual(validate(base()), []);
+});
+
+test('validate reports each problem once', () => {
+  const dup = base(); dup.people.push({ ...dup.people[0] });
+  assert.equal(validate(dup).length, 1);
+  const noEra = base(); noEra.people[0].era = 'zzz';
+  assert.equal(validate(noEra).length, 1);
+  const badUrl = base(); badUrl.people[0].refs[0].url = 'https://example.com';
+  assert.equal(validate(badUrl).length, 1);
+  const rev = base(); rev.people[0].to = -1600;
+  assert.equal(validate(rev).length, 1);
+  const outside = base(); outside.people[0].from = 500;
+  assert.equal(validate(outside).length, 1);
+  const badLink = base(); badLink.people[0].link = 'nope';
+  assert.equal(validate(badLink).length, 1);
+  const badRole = base(); badRole.people[0].role = 'wizard';
+  assert.equal(validate(badRole).length, 1);
+});
+
+test('groupByEra keeps era order and sorts by year', () => {
+  const d = base();
+  d.eras.push({ id: 'b', name: 'B', group: 'nt', from: 0, to: 100, color: '#111', layout: 'single' });
+  d.people.push({ ...d.people[0], id: 'q', from: -1900 });
+  const g = groupByEra(d.eras, d.people, d.world);
+  assert.deepEqual(g.map(x => x.era.id), ['a', 'b']);
+  assert.deepEqual(g[0].people.map(p => p.id), ['q', 'p']);
+  assert.equal(g[1].people.length, 0);
+  assert.equal(g[0].world.length, 1);
+});
+
+test('eraTicks are round, ascending, in range, at most max', () => {
+  for (const era of [{ from: -4000, to: -1700 }, { from: -1000, to: -930 }, { from: 1820, to: 2026 }, { from: 100, to: 1820 }]) {
+    const t = eraTicks(era);
+    assert.ok(t.length >= 1 && t.length <= 5, JSON.stringify({ era, t }));
+    assert.deepEqual([...t].sort((a, b) => a - b), t);
+    t.forEach(y => assert.ok(y >= era.from && y <= era.to));
+  }
+  assert.deepEqual(eraTicks({ from: -4000, to: -1700 }), [-4000, -3500, -3000, -2500, -2000]);
+});
