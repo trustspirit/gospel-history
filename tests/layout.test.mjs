@@ -83,3 +83,9 @@ test('measured header heights push stations down', () => {
   const first = tall.stations.filter((s) => s.zone === 'exile').sort((a, b) => a.y - b.y)[0];
   assert.ok(first.y >= z.y0 + 400);
 });
+
+test('yToYear never returns year 0 (there is no year 0)', () => {
+  const anchors = [{ year: -4, y: 0 }, { year: 30, y: 340 }];
+  for (let y = 0; y <= 340; y++) assert.notEqual(yToYear(anchors, y), 0, `y=${y}`);
+  assert.equal(Object.is(yToYear(anchors, 40), -0), false);
+});

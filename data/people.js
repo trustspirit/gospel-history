@@ -233,7 +233,7 @@ const BOM = [
     summary: '제이라헤믈라 성벽 위에서 그리스도의 탄생과 죽음의 표적을 예언했습니다.',
     refs: [s('bofm/hel/14', '힐라맨서 14장')] },
   { id: 'christ-visit', short: '그리스도의 방문', name: '부활하신 그리스도께서 미대륙을 방문하심', era: 'bom', role: 'christ', lane: 'bom', from: 34, approx: true,
-    summary: '부활하신 구주께서 바운티풀의 성전에 모인 백성에게 나타나 가르치시고, 병든 자를 고치시고, 어린아이들을 축복하셨습니다.',
+    summary: '부활하신 구주께서 풍요 땅의 성전에 모인 백성에게 나타나 가르치시고, 병든 자를 고치시고, 어린아이들을 축복하셨습니다.',
     refs: [s('bofm/3-ne/11', '제3니파이 11장'), s('bofm/3-ne/17', '제3니파이 17장')] },
   { id: 'mormon', name: '몰몬', era: 'bom', role: 'prophet', lane: 'bom', from: 385, approx: true,
     summary: '니파이 민족의 기록을 금판에 요약했습니다. 그 요약이 몰몬경입니다.',

@@ -79,7 +79,7 @@ export function mountTime({ mapEl, map, drawn, world, ui, reducedMotion }) {
         const li = document.createElement('li');
         li.className = 'tt-row tt-era';
         li.innerHTML = '<span class="tt-year"></span><span class="tt-region"></span><span class="tt-text"></span>';
-        li.children[0].textContent = ev[0] == null ? '' : formatYear(ev[0]).replace('년', '');
+        li.children[0].textContent = ev[0] == null ? '' : formatYear(ev[0], cur.person.approx && ev[0] < 1000).replace('년', '');
         li.children[1].textContent = '이 시대';
         li.children[2].textContent = `${cur.person.short ?? cur.person.name} · ${ev[1]}`;
         return li;
@@ -128,7 +128,7 @@ export function mountTime({ mapEl, map, drawn, world, ui, reducedMotion }) {
   ui.play.addEventListener('click', () => (playing ? stop() : play()), sig);
   ui.start?.addEventListener('click', play, sig);
   // Any manual gesture pauses autoplay.
-  for (const ev of ['wheel', 'touchstart', 'keydown']) addEventListener(ev, (e) => { if (playing && !(e.target.closest && e.target.closest('.play'))) stop(); }, { passive: true, ...sig });
+  for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(ev, (e) => { if (playing && !(e.target.closest && e.target.closest('.play'))) stop(); }, { passive: true, ...sig });
 
   function jumpToZone(id, smooth = true) {
     const z = map.zones.find((x) => x.id === id);
@@ -139,5 +139,8 @@ export function mountTime({ mapEl, map, drawn, world, ui, reducedMotion }) {
   }
 
   update();
-  return { update, jumpToZone, stop, destroy: () => { stop(); ac.abort(); } };
+  const currentYear = () => yToYear(map.anchors, Math.max(0, Math.min(map.height, nowY())));
+  const isInMap = () => nowY() >= 0 && nowY() <= map.height;
+  const scrollToY = (yy) => scrollTo({ top: scrollForY(yy), behavior: 'auto' });
+  return { update, jumpToZone, stop, currentYear, isInMap, scrollToY, destroy: () => { stop(); ac.abort(); } };
 }

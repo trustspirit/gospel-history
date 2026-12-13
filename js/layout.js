@@ -98,7 +98,11 @@ function interp(list, v, from, to) {
 }
 
 export const yearToY = (anchors, year) => interp(anchors, year, 'year', 'y');
-export const yToYear = (anchors, y) => Math.round(interp(anchors, y, 'y', 'year'));
+export const yToYear = (anchors, y) => {
+  const raw = interp(anchors, y, 'y', 'year');
+  const v = Math.round(raw);
+  return v === 0 ? (raw < 0 ? -1 : 1) : v; // there is no year 0: 1 BC is followed by AD 1
+};
 
 export function recentWorld(world, year, n = 3) {
   return world.filter((w) => w.year <= year).sort((a, b) => b.year - a.year).slice(0, n);

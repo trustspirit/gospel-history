@@ -29,7 +29,7 @@ for (const { era, people, world } of groupByEra(ERAS, PEOPLE, WORLD)) {
   const withEvents = people.filter((p) => EVENTS[p.id]);
   if (withEvents.length) {
     out.push('**주요 사건**', '');
-    for (const p of withEvents) out.push(`- ${p.name}: ${EVENTS[p.id].map(([y, t]) => (y == null ? t : `${formatYear(y)} ${t}`)).join(' / ')}`);
+    for (const p of withEvents) out.push(`- ${p.name}: ${EVENTS[p.id].map(([y, t]) => (y == null ? t : `${formatYear(y, p.approx && y < 1000)} ${t}`)).join(' / ')}`);
     out.push('');
   }
   if (world.length) {

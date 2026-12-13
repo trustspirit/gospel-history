@@ -3,7 +3,7 @@ import { formatRange } from './model.js';
 
 const ROLE = { prophet: '선지자', king: '왕', woman: '여성 인물', apostle: '사도', christ: '구주', leader: '지도자', event: '사건' };
 
-export function createSheet(root, peopleById, erasById, { extra } = {}) {
+export function createSheet(root, peopleById, erasById, { extra, onJump } = {}) {
   const body = root.querySelector('.sheet-body');
   const panel = root.querySelector('.sheet-panel');
   let opener = null;
@@ -33,7 +33,13 @@ export function createSheet(root, peopleById, erasById, { extra } = {}) {
     if (p.link) {
       const a = add('a', 'sheet-jump', '몰몬경 노선 따라가기 →');
       a.href = `#${p.link}`;
-      a.addEventListener('click', () => close(false));
+      a.addEventListener('click', (e) => {
+        // Close via history (so no stale entry is left), then jump once the back navigation lands.
+        e.preventDefault(); e.stopPropagation();
+        const href = a.getAttribute('href');
+        addEventListener('popstate', () => onJump?.(href), { once: true });
+        close();
+      });
     }
   }
 

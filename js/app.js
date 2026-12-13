@@ -2,7 +2,7 @@ import { ERAS } from '../data/eras.js';
 import { PEOPLE } from '../data/people.js';
 import { WORLD } from '../data/world.js';
 import { formatYear } from './model.js';
-import { layoutMap, placeWorld } from './layout.js';
+import { layoutMap, placeWorld, yearToY } from './layout.js';
 import { renderMap } from './map.js';
 import { mountTime } from './time.js';
 import { createSheet } from './sheet.js';
@@ -11,7 +11,7 @@ import { EVENTS } from '../data/events.js';
 
 // Statistics are optional: the map still works if the file is missing.
 const { STATS = {}, REGIONS = null } = await import('../data/stats.js').catch(() => ({}));
-function eventsSection(list) {
+function eventsSection(list, approx) {
   const sec = document.createElement('section');
   sec.className = 'ev';
   const h = document.createElement('h3');
@@ -20,7 +20,7 @@ function eventsSection(list) {
   ol.className = 'ev-list';
   for (const [year, text] of list) {
     const li = document.createElement('li');
-    const y = document.createElement('span'); y.className = 'ev-year'; y.textContent = year == null ? '' : formatYear(year).replace('년', '');
+    const y = document.createElement('span'); y.className = 'ev-year'; y.textContent = year == null ? '' : formatYear(year, approx && year < 1000).replace('년', '');
     const tx = document.createElement('span'); tx.className = 'ev-text'; tx.textContent = text;
     li.append(y, tx); ol.append(li);
   }
@@ -48,11 +48,12 @@ const ui = {
 
 const peopleById = Object.fromEntries(PEOPLE.map((p) => [p.id, p]));
 const erasById = Object.fromEntries(ERAS.map((e) => [e.id, e]));
-const openRegions = () => sheet.openWith(regionSection(REGIONS), erasById.restoration.ink);
+const openRegions = () => { time?.stop(); sheet.openWith(regionSection(REGIONS), erasById.restoration.ink); };
 const sheet = createSheet(document.getElementById('sheet'), peopleById, erasById, {
+  onJump: (href) => { history.replaceState(null, '', href); goHash(true); },
   extra: (p) => {
     const frag = document.createDocumentFragment();
-    if (EVENTS[p.id]) frag.append(eventsSection(EVENTS[p.id]));
+    if (EVENTS[p.id]) frag.append(eventsSection(EVENTS[p.id], p.approx));
     if (STATS[p.id]) frag.append(statsSection(STATS[p.id], { onRegions: REGIONS ? openRegions : null }));
     return frag.childNodes.length ? frag : null;
   },
@@ -67,6 +68,7 @@ function build() {
   const width = wide() ? 620 : Math.min(mapEl.parentElement.clientWidth, 640);
   if (width === builtFor) return;
   builtFor = width;
+  const keepYear = time && time.isInMap() ? time.currentYear() : null;
   // Measure each era header at this width so stations always start below it.
   const probe = layoutMap(ERAS, PEOPLE, { width });
   renderMap(mapEl, probe, ERAS);
@@ -98,9 +100,14 @@ function build() {
 
   time?.destroy?.();
   time = mountTime({ mapEl, map, drawn, world: WORLD, ui, reducedMotion });
+  // Rebuilt (rotation, late font): stay on the same year rather than the same pixel.
+  if (keepYear != null) time.scrollToY(yearToY(map.anchors, keepYear));
 }
 
+// Era headers are measured, so wait for the web fonts (briefly) and rebuild if they arrive later.
+await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 2500))]);
 build();
+document.fonts?.addEventListener?.('loadingdone', () => { builtFor = 0; build(); time.update(); });
 let resizeTimer;
 addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { build(); time.update(); }, 150); });
 
