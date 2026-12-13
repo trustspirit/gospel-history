@@ -98,8 +98,16 @@ export function linePaths(L, eras) {
   // The Jaredites leave at the Tower of Babel and run down the same (left) column until Ether, the last prophet.
   const bj = st['brother-of-jared'], ether = st.ether;
   if (bj && ether) out.push({ id: 'jaredite', d: `${bend(main, bj.y - r + LBL, bom, bj.y - LBL)} V${ether.y}`, color: JAREDITE_INK, w: 6 });
+  // Records and peoples that join the Nephites later (the Church's "Book of Mormon Plates and Records" chart), on thin tracks
+  // left of the column: Mulek's people meet the Nephites at Zarahemla under Mosiah I (Omni 1:14–19); the Jaredites' 24 gold
+  // plates (Ether's record) are found by Limhi's people and translated by King Mosiah (Mosiah 8:9; 28:11–17).
+  const narrow = L.width < 420;
+  const trackMulek = Math.max(9, bom - (narrow ? 10 : 12)), trackPlates = Math.max(3, bom - (narrow ? 16 : 22));
+  const join = (x, y) => `V${y - 30} C${x} ${y - 12} ${bom} ${y - 18} ${bom} ${y}`;
+  const m1 = st['mosiah-1'], m2 = st['mosiah-2'];
   const mulek = st.mulek;
-  if (mulek) out.push({ id: 'mulek', d: bend(main, mulek.y, bom, mulek.y + r * 1.4), color: ink.bom, w: 3, dash: true });
+  if (mulek && m1) out.push({ id: 'mulek', d: `${bend(main, mulek.y, trackMulek, mulek.y + r * 1.4)} ${join(trackMulek, m1.y)}`, color: ink.bom, w: 3, dash: true });
+  if (ether && m2) out.push({ id: 'jaredite-plates', d: `M${bom} ${ether.y} C${bom} ${ether.y + 18} ${trackPlates} ${ether.y + 14} ${trackPlates} ${ether.y + 34} ${join(trackPlates, m2.y)}`, color: JAREDITE_INK, w: 3, dash: true });
 
   return out;
 }
