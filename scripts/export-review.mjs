@@ -5,7 +5,7 @@ import { ERAS } from '../data/eras.js';
 import { PEOPLE } from '../data/people.js';
 import { WORLD } from '../data/world.js';
 import { EVENTS } from '../data/events.js';
-import { formatRange, formatYear, groupByEra } from '../js/model.js';
+import { formatRange, formatYear, groupByEra, personDate } from '../js/model.js';
 
 let STATS = {};
 let REGIONS = null;
@@ -23,7 +23,7 @@ for (const { era, people, world } of groupByEra(ERAS, PEOPLE, WORLD)) {
   out.push(`## ${era.name} (${formatRange(era.from, era.to, era.approx)})`, '', era.intro, '');
   out.push('| 이름 | 구분 | 연대 | 요약 | 경전 |', '|---|---|---|---|---|');
   for (const p of people) {
-    out.push(`| ${cell(p.name)} | ${ROLE[p.role]} | ${formatRange(p.from, p.to, p.approx)} | ${cell(p.summary)} | ${p.refs.map((r) => `[${r.label}](${r.url})`).join(', ') || '—'} |`);
+    out.push(`| ${cell(p.name)} | ${ROLE[p.role]} | ${personDate(p)} | ${cell(p.summary)} | ${p.refs.map((r) => `[${r.label}](${r.url})`).join(', ') || '—'} |`);
   }
   out.push('');
   const withEvents = people.filter((p) => EVENTS[p.id]);

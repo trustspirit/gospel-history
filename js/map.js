@@ -1,8 +1,9 @@
 // Draws the transit map: zones, lines (ghost + coloured copy clipped to "now"), stations.
-import { formatRange } from './model.js';
+import { formatRange, personDate } from './model.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const ISRAEL_INK = '#3f9fd8';
+export const JAREDITE_INK = '#8a6d3b'; // the Jaredites: an earlier people in the same land
 export const PERSIA_INK = '#6b4fa0'; // Persia (from 539 BC), distinct from Babylon's red
 
 const h = (tag, attrs = {}, ...kids) => {
@@ -63,7 +64,7 @@ export function linePaths(L, eras) {
   // Babylon loop: leaves below the captivity label, returns above the return/Ezra labels.
   const bab = L.spans.babylon;
   const ret = st['return-537'];
-  const out0 = bab.y0 + 40, back = bab.y1 - LBL;
+  const out0 = bab.y0 + (L.width < 360 ? 54 : 40), back = bab.y1 - LBL; // leave below the captivity label (taller rows on small phones)
   // Babylon falls to Persia (539 BC) between the fall of Jerusalem and the return: the loop changes colour there.
   const fall = st['captivity-586'];
   const persiaY = fall && ret ? Math.round((fall.y + ret.y) / 2) : null;
@@ -83,6 +84,9 @@ export function linePaths(L, eras) {
   const moroni = st.moroni;
   out.push({ id: 'bom', d: `${bend(main, bm.y0 + LBL - 8, bom, bm.y0 + r - LBL - 4)} V${moroni.y}`, color: ink.bom, w: 8 });
   out.push({ id: 'bom-buried', d: `M${bom} ${moroni.y} V${bm.y1 - r} C${bom} ${bm.y1 - r / 2} ${main} ${bm.y1 - r / 2} ${main} ${bm.y1}`, color: ink.bom, w: 4, dash: true });
+  // The Jaredites leave at the Tower of Babel and run down the same (left) column until Ether, the last prophet.
+  const bj = st['brother-of-jared'], ether = st.ether;
+  if (bj && ether) out.push({ id: 'jaredite', d: `${bend(main, bj.y - r + LBL, bom, bj.y - LBL)} V${ether.y}`, color: JAREDITE_INK, w: 6 });
   const mulek = st.mulek;
   if (mulek) out.push({ id: 'mulek', d: bend(main, mulek.y, bom, mulek.y + r * 1.4), color: ink.bom, w: 3, dash: true });
 
@@ -139,25 +143,26 @@ export function renderMap(root, L, eras) {
   const zoneBg = Object.fromEntries(L.zones.map((z) => [z.id, alt[z.id] ? '#f6f6f6' : '#ffffff']));
   const stations = L.stations.map((x) => {
     const p = x.p;
-    const color = p.lane === 'israel' ? ISRAEL_INK : p.lane === 'babylon' && p.from > -539 ? PERSIA_INK : eraInk[p.lane === 'bom' ? 'bom' : x.zone];
-    const side = p.lane === 'bom' ? 'bom' : p.lane === 'israel' || p.lane === 'babylon' ? 'side' : 'main';
+    const color = p.lane === 'jaredite' ? JAREDITE_INK : p.lane === 'israel' ? ISRAEL_INK : p.lane === 'babylon' && p.from > -539 ? PERSIA_INK : eraInk[p.lane === 'bom' ? 'bom' : x.zone];
+    const side = p.lane === 'bom' || p.lane === 'jaredite' ? 'bom' : p.lane === 'israel' || p.lane === 'babylon' ? 'side' : 'main';
     return h('button', {
       type: 'button', class: `st st-${p.role} st-lane-${side}`, 'data-id': p.id,
       style: `left:${x.x}px;top:${x.y}px;--c:${color};--bg:${zoneBg[x.zone]};--label-max:${Math.max(40, x.labelMax)}px`,
-      'aria-label': `${p.name}, ${ROLE_LABEL[p.role]}, ${formatRange(p.from, p.to, p.approx)}`,
+      'aria-label': `${p.name}, ${ROLE_LABEL[p.role]}, ${personDate(p)}`,
     },
     h('span', { class: 'st-mark', 'aria-hidden': 'true' }),
     h('span', { class: 'st-label', 'aria-hidden': 'true' },
       h('span', { class: 'st-name' }, p.short ?? p.name),
-      h('span', { class: 'st-date' }, formatRange(p.from, p.to, p.approx))));
+      h('span', { class: 'st-date' }, personDate(p))));
   });
 
   const notes = [
     note(L.width - 6, L.spans.babylon.y0 - 30, '바벨론 →', 'tag-left', eraInk.exile),
-    ...(L.spans.gather ? [note(L.width - 6, L.spans.gather.y0 + 4, '흩어진 이스라엘 ↓', 'tag-left', ISRAEL_INK)] : []),
+    ...(L.spans.gather ? [note(L.width - 6, L.spans.gather.y0 + 4, '흩어진 지파 ↓', 'tag-left', ISRAEL_INK)] : []),
     // Divided kingdom: name both lines where they part, like the two platforms of a split.
     ...kingdomSigns(L, eraInk),
     ...(L.persiaY ? [note(L.width - 6, L.persiaY - 10, '바사 ↓', 'tag-left', PERSIA_INK)] : []),
+    ...L.stations.filter((x) => x.id === 'brother-of-jared').map((x) => note(L.x.main - 14, x.y - L.row - 10, '야렛인', 'tag-left', JAREDITE_INK)),
     note(L.x.main - 14, L.spans.bom.y0 - 10, '미대륙으로', 'tag-left', eraInk.bom),
     note(L.x.bom + 14, L.stations.find((x) => x.id === 'moroni').y + 46, '기록이 땅에 묻힘 · 1827년까지', 'bom', null, L.x.main - L.x.bom - 34),
   ];

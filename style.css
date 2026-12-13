@@ -263,3 +263,10 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Very small phones (e.g. 320px): slightly smaller station labels */
+@media (max-width: 359px) {
+  .st-name { font-size: 13.5px; }
+  .st-date { font-size: 10.5px; }
+  .map-note-kingdom { font-size: 12px; padding: 5px 7px; }
+}

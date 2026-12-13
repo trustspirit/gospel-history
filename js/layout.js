@@ -1,7 +1,7 @@
 // Pure layout for the transit-map view: where every station, zone and line sits.
 // Time runs downward. Lanes (columns): bom | main(=judah) | side(=israel, babylon).
 
-const LANE_ORDER = { main: 0, judah: 0, bom: 1, israel: 2, babylon: 2 };
+const LANE_ORDER = { main: 0, judah: 0, bom: 1, jaredite: 1, israel: 2, babylon: 2 };
 const SIDE = new Set(['israel', 'babylon']);
 
 // Where branch lines leave and rejoin the main line.
@@ -15,7 +15,8 @@ export function laneX(width) {
   const narrow = width < 420; // phones: give the left (Book of Mormon) column more room
   const side = Math.round(width * (narrow ? 0.7 : 0.68));
   const main = Math.round(width * (narrow ? 0.385 : 0.34));
-  return { bom: Math.round(Math.max(18, width * 0.06)), main, judah: main, side, israel: side, babylon: side };
+  const bom = Math.round(Math.max(18, width * 0.06));
+  return { bom, jaredite: bom, main, judah: main, side, israel: side, babylon: side };
 }
 
 // Year a person is placed at on the line: `at` overrides `from` where a chart orders people differently.
@@ -38,7 +39,7 @@ export function layoutMap(eras, people, opts = {}) {
   let y = o.top;
 
   // On phones the Book of Mormon column is narrow and its labels wrap: give those rows more room.
-  const rowStep = (r) => o.row + (r?.lanes.has('bom') && o.width < 420 ? 18 : 0);
+  const rowStep = (r) => o.row + ((r?.lanes.has('bom') || r?.lanes.has('jaredite')) && o.width < 420 ? 18 : 0) + (o.width < 360 ? 14 : 0); // very small phones: labels wrap more
   const headOf = (id) => Math.max(o.head, o.heads?.[id] ?? 0);
   for (const era of zonesEras) {
     const y0 = y;
@@ -85,18 +86,18 @@ export function layoutMap(eras, people, opts = {}) {
 
   const PAD = 14;
   for (const s of stations) {
-    if (s.lane === 'bom') s.labelMax = x.main - x.bom - 17 - 21; // label starts 17px right of its mark; stay clear of wide main-line marks
+    if (s.lane === 'bom' || s.lane === 'jaredite') s.labelMax = x.main - x.bom - 17 - 21; // label starts 17px right of its mark; stay clear of wide main-line marks
     else if (SIDE.has(s.lane)) s.labelMax = o.width - x.side - PAD - 6;
     else {
       // an event capsule on the side lane in the same row reaches further left than a round mark
-      const wideNeighbour = stations.some((n) => SIDE.has(n.lane) && n.y === s.y && n.p.role === 'event');
+      const wideNeighbour = stations.some((n) => SIDE.has(n.lane) && n.y === s.y && (n.p.role === 'event' || n.p.role === 'king'));
       s.labelMax = (sideActive(s.y) ? x.side : o.width) - x.main - PAD * 2 - (wideNeighbour ? 12 : 0);
     }
   }
 
   // Year ↔ y anchors: stations plus zone edges, kept strictly increasing in both.
   const raw = [
-    ...stations.map((s) => ({ year: placeYear(s.p), y: s.y })),
+    ...stations.filter((s) => !s.p.dateLabel).map((s) => ({ year: placeYear(s.p), y: s.y })), // undated people (Jaredites) don't set the clock
     ...zones.flatMap((z) => [{ year: z.era.from, y: z.y0 + z.head / 2 }, { year: z.era.to, y: z.y1 }]),
   ].sort((a, b) => a.y - b.y || a.year - b.year);
   const anchors = [];

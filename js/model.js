@@ -10,6 +10,9 @@ export function formatYear(year, approx = false) {
   return `${approx ? '약 ' : ''}${prefix(year)}${abs(year)}년`;
 }
 
+// A person's date as shown: dateLabel where scripture gives no year (e.g. the Jaredites), else the range.
+export const personDate = (p) => p.dateLabel ?? formatRange(p.from, p.to, p.approx);
+
 export function formatRange(from, to, approx = false) {
   const head = approx ? '약 ' : '';
   if (to === undefined) return formatYear(from, approx);
@@ -22,7 +25,7 @@ export function formatRange(from, to, approx = false) {
 }
 
 export const ROLES = ['prophet', 'king', 'woman', 'apostle', 'christ', 'leader', 'event'];
-export const LANES = ['main', 'judah', 'israel', 'babylon', 'bom'];
+export const LANES = ['main', 'judah', 'israel', 'babylon', 'bom', 'jaredite'];
 export const REGIONS = ['neareast', 'europe', 'asia', 'korea', 'americas'];
 const GROUPS = ['ot', 'nt', 'bom', 'modern'];
 const LAYOUTS = ['single', 'split', 'compressed'];

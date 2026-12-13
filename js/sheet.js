@@ -1,5 +1,5 @@
 // Person detail sheet. Opening pushes a history entry so the phone's back button closes it.
-import { formatRange } from './model.js';
+import { personDate } from './model.js';
 
 const ROLE = { prophet: '선지자', king: '왕', woman: '여성 인물', apostle: '사도', christ: '구주', leader: '지도자', event: '사건' };
 
@@ -16,7 +16,7 @@ export function createSheet(root, peopleById, erasById, { extra, onJump } = {}) 
     const add = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; body.append(n); return n; };
     add('p', 'sheet-meta', `${era.name} · ${ROLE[p.role]}`);
     add('h2', 'sheet-title', p.name).id = 'sheet-title';
-    add('p', 'sheet-date', formatRange(p.from, p.to, p.approx));
+    add('p', 'sheet-date', personDate(p));
     if (p.image) { const img = add('img', 'sheet-image'); img.src = p.image; img.alt = ''; }
     add('p', 'sheet-summary', p.summary);
     if (p.refs.length) {

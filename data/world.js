@@ -41,7 +41,7 @@ export const WORLD = [
   { id: 'w-qin', era: 'intertestament', year: -221, approx: false, region: 'asia', text: '진시황이 중국을 통일' },
   { id: 'w-wiman', era: 'intertestament', year: -108, approx: false, region: 'korea', text: '한나라가 고조선을 무너뜨림' },
   { id: 'w-maccabees', era: 'intertestament', year: -164, approx: false, region: 'neareast', text: '마카비 가문이 성전을 되찾아 정결하게 함' },
-  { id: 'w-pompey', era: 'intertestament', year: -63, approx: false, region: 'europe', text: '로마 폼페이우스가 예루살렘을 점령' },
+  { id: 'w-pompey', era: 'intertestament', year: -63, approx: false, region: 'neareast', text: '로마 폼페이우스가 예루살렘을 점령' },
   { id: 'w-three-kingdoms', era: 'intertestament', year: -57, approx: true, region: 'korea', text: '신라(주전 57)·고구려(주전 37)·백제(주전 18) 건국 (전승)' },
   { id: 'w-augustus', era: 'intertestament', year: -27, approx: false, region: 'europe', text: '아우구스투스, 로마 제국 첫 황제' },
 
@@ -52,7 +52,7 @@ export const WORLD = [
   { id: 'w-goguryeo', era: 'nt', year: 53, approx: true, region: 'korea', text: '고구려 태조왕, 나라의 기틀을 세움' },
 
   // 몰몬경 시대 (같은 시기 미대륙과 세계)
-  { id: 'w-olmec', era: 'bom', year: -500, approx: true, region: 'americas', text: '메소아메리카에 올멕 문명이 번성' },
+  { id: 'w-olmec', era: 'bom', year: -500, approx: true, region: 'americas', text: '메소아메리카 올멕 문명의 후기 (라벤타)' },
   { id: 'w-ashoka', era: 'bom', year: -260, approx: true, region: 'asia', text: '인도 아소카 왕의 마우리아 제국' },
   { id: 'w-teotihuacan', era: 'bom', year: 100, approx: true, region: 'americas', text: '멕시코 테오티우아칸, 거대한 피라미드 도시' },
   { id: 'w-maya', era: 'bom', year: 250, approx: true, region: 'americas', text: '마야 문명의 고전기 시작' },
