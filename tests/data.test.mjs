@@ -49,7 +49,9 @@ test('key events: known people only, years ascending where given, short text', a
     for (const [, text] of list) assert.ok(text.length > 0 && text.length <= 40, `${id}: ${text}`);
     for (const [, text, opts] of list) for (const r of opts?.refs ?? []) {
       assert.ok(r.label, `${id}: ${text} has a link without a label`);
-      assert.ok(r.url.startsWith('https://www.churchofjesuschrist.org/study/') && r.url.includes('lang=kor'), `${id}: ${r.url}`);
+      assert.ok(r.url.startsWith('https://www.churchofjesuschrist.org/study/'), `${id}: ${r.url}`);
+      // Korean where the Church has it; an English source must say so in its label
+      assert.ok(r.url.includes('lang=kor') || (r.url.includes('lang=eng') && r.label.endsWith('(영어)')), `${id}: ${r.label} ${r.url}`);
     }
   }
   const presidents = PEOPLE.filter((p) => p.era === 'restoration' && p.role === 'prophet');
