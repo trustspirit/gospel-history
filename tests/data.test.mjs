@@ -47,6 +47,10 @@ test('key events: known people only, years ascending where given, short text', a
     const years = list.map(([y]) => y).filter((y) => y != null);
     assert.deepEqual(years, [...years].sort((a, b) => a - b), `${id} years out of order`);
     for (const [, text] of list) assert.ok(text.length > 0 && text.length <= 40, `${id}: ${text}`);
+    for (const [, text, opts] of list) for (const r of opts?.refs ?? []) {
+      assert.ok(r.label, `${id}: ${text} has a link without a label`);
+      assert.ok(r.url.startsWith('https://www.churchofjesuschrist.org/study/') && r.url.includes('lang=kor'), `${id}: ${r.url}`);
+    }
   }
   const presidents = PEOPLE.filter((p) => p.era === 'restoration' && p.role === 'prophet');
   for (const p of presidents) assert.ok(EVENTS[p.id]?.length, `${p.id} has no events`);

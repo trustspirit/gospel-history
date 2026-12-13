@@ -25,7 +25,7 @@ export const placeYear = (p) => p.at ?? p.from;
 const DEFAULTS = { row: 64, head: 132, empty: 150, top: 24, bottom: 160, sameRowYears: 25, tickH: 18 };
 
 // Smaller events drawn as ticks on the main line between stations: the dated events of the Restoration-era
-// presidents, minus those the map already shows as a station (an event's third element names that station).
+// presidents, minus those the map already shows as a station (an event's `station` option).
 const TICK_ERAS = new Set(['restoration']);
 export function ticksFrom(events, people) {
   const byId = new Map(people.map((p) => [p.id, p]));
@@ -33,7 +33,7 @@ export function ticksFrom(events, people) {
   for (const [owner, list] of Object.entries(events)) {
     const p = byId.get(owner);
     if (!p || !TICK_ERAS.has(p.era) || p.role !== 'prophet' || p.lane !== 'main') continue;
-    list.forEach(([year, text, shownBy], i) => { if (year != null && !shownBy) out.push({ id: `${owner}:${i}`, owner, era: p.era, year, text }); });
+    list.forEach(([year, text, opts], i) => { if (year != null && !opts?.station) out.push({ id: `${owner}:${i}`, owner, era: p.era, year, text }); });
   }
   return out.sort((a, b) => a.year - b.year);
 }

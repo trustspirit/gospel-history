@@ -18,10 +18,20 @@ function eventsSection(list, approx) {
   h.className = 'ev-title'; h.textContent = '주요 사건';
   const ol = document.createElement('ol');
   ol.className = 'ev-list';
-  for (const [year, text] of list) {
+  for (const [year, text, opts] of list) {
     const li = document.createElement('li');
     const y = document.createElement('span'); y.className = 'ev-year'; y.textContent = year == null ? '' : formatYear(year, approx && year < 1000).replace('년', '');
     const tx = document.createElement('span'); tx.className = 'ev-text'; tx.textContent = text;
+    // Sources for the event (scriptures, Church History Topics): small links under its text.
+    if (opts?.refs?.length) {
+      const refs = document.createElement('span'); refs.className = 'ev-refs';
+      for (const r of opts.refs) {
+        const a = document.createElement('a');
+        a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r.label;
+        refs.append(a);
+      }
+      tx.append(refs);
+    }
     li.append(y, tx); ol.append(li);
   }
   sec.append(h, ol);

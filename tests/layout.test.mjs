@@ -149,7 +149,7 @@ test('ticks: dated events of Restoration presidents, minus those the map already
   }
   assert.ok(ticks.some((t) => t.text.includes('지혜의 말씀')));
   assert.ok(!ticks.some((t) => t.text === '교회 조직'), 'shown as a station already');
-  for (const list of Object.values(EVENTS)) for (const [, , shownBy] of list) if (shownBy) assert.ok(ids.has(shownBy), shownBy);
+  for (const list of Object.values(EVENTS)) for (const [, , opts] of list) if (opts?.station) assert.ok(ids.has(opts.station), opts.station);
 });
 
 test('ticks sit on the main line in year order, between stations, each on a row of its own', async () => {
