@@ -23,11 +23,13 @@ const node = (tag, cls, text) => {
 // Animate a number change inside el (respects reduced motion).
 function countTo(el, from, to, reduced, short = false) {
   const f = (v) => (short && v >= 100000 ? compact.format(v) : fmt(v));
+  const run = (el.countRun = (el.countRun ?? 0) + 1); // a newer call cancels any count still running
   if (to == null) { el.textContent = '—'; return; }
   if (reduced || from == null || from === to) { el.textContent = f(to); return; }
   const t0 = performance.now();
   const dur = 700;
   const step = (t) => {
+    if (el.countRun !== run) return;
     const k = Math.min(1, (t - t0) / dur);
     const e = 1 - (1 - k) ** 3;
     el.textContent = f(Math.round(from + (to - from) * e));

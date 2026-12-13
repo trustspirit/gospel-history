@@ -89,3 +89,10 @@ test('yToYear never returns year 0 (there is no year 0)', () => {
   for (let y = 0; y <= 340; y++) assert.notEqual(yToYear(anchors, y), 0, `y=${y}`);
   assert.equal(Object.is(yToYear(anchors, 40), -0), false);
 });
+
+test('a side lane re-entering in a later era (gathering) sits on a row of its own', () => {
+  const L = layoutMap(ERAS, PEOPLE, { width: 390 });
+  const g = L.stations.find((s) => s.id === 'gathering-keys');
+  assert.ok(g, 'gathering station exists');
+  assert.equal(L.stations.filter((s) => s.y === g.y).length, 1);
+});

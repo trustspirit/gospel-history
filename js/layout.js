@@ -42,13 +42,17 @@ export function layoutMap(eras, people, opts = {}) {
       .filter((p) => zoneOf(p) === era.id)
       .sort((a, b) => a.from - b.from || LANE_ORDER[a.lane] - LANE_ORDER[b.lane]);
     let row = null;
+    const inZone = new Set();
     for (const p of items) {
       const startsBranch = p.lane in BRANCHES && !placed.has(p.lane);
-      const fits = row && !row.lanes.has(p.lane) && Math.abs(p.from - row.year) <= o.sameRowYears && !startsBranch;
+      // a side lane coming back in a later era (the gathering of Israel) gets a row to itself
+      const reenters = SIDE.has(p.lane) && placed.has(p.lane) && !inZone.has(p.lane);
+      const fits = row && !row.solo && !row.lanes.has(p.lane) && Math.abs(p.from - row.year) <= o.sameRowYears && !startsBranch && !reenters;
       if (!fits) {
         if (row) y += o.row;
-        row = { year: p.from, lanes: new Set() };
+        row = { year: p.from, lanes: new Set(), solo: reenters };
       }
+      inZone.add(p.lane);
       row.lanes.add(p.lane);
       placed.add(p.lane);
       stations.push({ id: p.id, p, lane: p.lane, zone: era.id, x: x[p.lane], y });
@@ -65,7 +69,10 @@ export function layoutMap(eras, people, opts = {}) {
   const spans = Object.fromEntries(Object.entries(BRANCHES).map(([lane, b]) => [lane, { y0: pointY(b.from), y1: pointY(b.to) }]));
   const firstIsrael = stations.find((s) => s.lane === 'israel');
   if (firstIsrael) spans.israel.y0 = firstIsrael.y;
-  const sideActive = (yy) => ['israel', 'babylon'].some((l) => spans[l].y0 != null && yy >= spans[l].y0 - o.row - 2 && yy <= spans[l].y1 + o.row / 2);
+  // A later israel station (the gathering) gets a short span of its own: a stub above, a return below.
+  const lateIsrael = stations.find((s) => s.lane === 'israel' && s.y > spans.israel.y1);
+  if (lateIsrael) spans.gather = { y0: lateIsrael.y - o.row, y1: lateIsrael.y + o.row / 2 };
+  const sideActive = (yy) => ['israel', 'babylon', 'gather'].some((l) => spans[l]?.y0 != null && yy >= spans[l].y0 - o.row - 2 && yy <= spans[l].y1 + o.row / 2);
 
   const PAD = 14;
   for (const s of stations) {

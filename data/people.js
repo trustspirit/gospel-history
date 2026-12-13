@@ -253,6 +253,9 @@ const MODERN = [
   { id: 'church-organized', name: '교회 조직', era: 'restoration', role: 'event', lane: 'main', from: 1830, approx: false,
     summary: '1830년 4월 6일, 몰몬경이 출판된 직후 교회가 공식적으로 조직되었습니다.',
     refs: [s('dc-testament/dc/20', '교리와 성약 20편')] },
+  { id: 'gathering-keys', short: '이스라엘 집합의 열쇠', name: '모세가 이스라엘 집합의 열쇠를 회복', era: 'restoration', role: 'event', lane: 'israel', from: 1836, approx: false,
+    summary: '1836년 커틀랜드 성전에서 모세가 나타나 땅의 사방에서 이스라엘을 모으는 열쇠를 조셉 스미스와 올리버 카우드리에게 주었습니다. 흩어진 이스라엘을 모으는 일은 이때부터 회복된 교회를 통해 진행되고 있습니다.',
+    refs: [s('dc-testament/dc/110', '교리와 성약 110:11'), s('ot/isa/11', '이사야 11:11–12')] },
 ];
 
 // Church presidents (sustained/set-apart year → end of service)

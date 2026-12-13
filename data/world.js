@@ -61,6 +61,7 @@ export const WORLD = [
   { id: 'w-milan', era: 'apostasy', year: 313, approx: false, region: 'europe', text: '밀라노 칙령, 로마가 기독교를 공인' },
   { id: 'w-nicaea', era: 'apostasy', year: 325, approx: false, region: 'europe', text: '니케아 공의회 — 신회에 대한 교리를 회의로 정함' },
   { id: 'w-rome-fall', era: 'apostasy', year: 476, approx: false, region: 'europe', text: '서로마 제국 멸망' },
+  { id: 'w-bar-kokhba', era: 'apostasy', year: 135, approx: false, region: 'neareast', text: '바르 코흐바 반란 진압 후 유대인이 예루살렘에서 쫓겨나 흩어짐' },
   { id: 'w-silla-unify', era: 'apostasy', year: 676, approx: false, region: 'korea', text: '신라의 삼국 통일' },
   { id: 'w-goryeo', era: 'apostasy', year: 918, approx: false, region: 'korea', text: '왕건이 고려를 세움' },
   { id: 'w-jikji', era: 'apostasy', year: 1377, approx: false, region: 'korea', text: '고려에서 금속활자로 「직지」를 인쇄' },
@@ -74,11 +75,13 @@ export const WORLD = [
   { id: 'w-bill-of-rights', era: 'apostasy', year: 1791, approx: false, region: 'americas', text: '미국 권리장전 — 종교의 자유 보장' },
 
   // 회복과 현대
+  { id: 'w-aliyah', era: 'restoration', year: 1882, approx: false, region: 'neareast', text: '유대인들이 조상의 땅으로 돌아오기 시작 (제1차 알리야)' },
   { id: 'w-civil-war', era: 'restoration', year: 1861, approx: false, region: 'americas', text: '미국 남북전쟁 (1861–1865)' },
   { id: 'w-korea-annex', era: 'restoration', year: 1910, approx: false, region: 'korea', text: '국권 피탈, 일제 강점기 시작' },
   { id: 'w-ww1', era: 'restoration', year: 1914, approx: false, region: 'europe', text: '제1차 세계대전 (1914–1918)' },
   { id: 'w-ww2', era: 'restoration', year: 1939, approx: false, region: 'europe', text: '제2차 세계대전 (1939–1945)' },
   { id: 'w-liberation', era: 'restoration', year: 1945, approx: false, region: 'korea', text: '광복' },
+  { id: 'w-israel-state', era: 'restoration', year: 1948, approx: false, region: 'neareast', text: '이스라엘 국가 수립' },
   { id: 'w-korean-war', era: 'restoration', year: 1950, approx: false, region: 'korea', text: '한국전쟁 — 후기 성도 군인들이 한국에서 복음을 전함' },
   { id: 'w-korea-dedicated', era: 'restoration', year: 1955, approx: false, region: 'korea', text: '조셉 필딩 스미스 장로가 한국을 봉헌, 한국 지방부 조직' },
   { id: 'w-moon', era: 'restoration', year: 1969, approx: false, region: 'americas', text: '아폴로 11호 달 착륙' },

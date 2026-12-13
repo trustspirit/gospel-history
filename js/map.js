@@ -44,6 +44,13 @@ export function linePaths(L, eras) {
     out.push({ id: `scatter-${i}`, d: `M${side} ${isr.y1 + LBL + 6} q${dx * 0.2} ${dy * 0.6} ${dx} ${dy}`, color: ISRAEL_INK, w: 5, arrow: true, cls: 'scatter' });
   }
 
+  // The gathering: scattered Israel comes back (dashed, from above) and rejoins the main line.
+  const g = st['gathering-keys'];
+  if (g) {
+    out.push({ id: 'gather-in', d: `M${side} ${g.y - r + LBL} V${g.y}`, color: ISRAEL_INK, w: 4, dash: true });
+    out.push({ id: 'gather-join', d: `M${side} ${g.y + LBL} V${g.y + r - LBL - 10} q0 10 -10 10 H${main + 10}`, color: ISRAEL_INK, w: 6, arrow: true });
+  }
+
   // Babylon loop: leaves below the captivity label, returns above the return/Ezra labels.
   const bab = L.spans.babylon;
   const ret = st['return-537'];
@@ -121,6 +128,7 @@ export function renderMap(root, L, eras) {
 
   const notes = [
     note(L.width - 6, L.spans.babylon.y0 - 30, '바벨론 →', 'tag-left', eraInk.exile),
+    ...(L.spans.gather ? [note(L.width - 6, L.spans.gather.y0 + 4, '흩어진 이스라엘 ↓', 'tag-left', ISRAEL_INK)] : []),
     note(L.x.main - 14, L.spans.bom.y0 - 10, '미대륙으로', 'tag-left', eraInk.bom),
     note(L.x.bom + 14, L.stations.find((x) => x.id === 'moroni').y + 46, '기록이 땅에 묻힘 · 1827년까지', 'bom', null, L.x.main - L.x.bom - 34),
   ];
