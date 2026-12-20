@@ -346,7 +346,7 @@ const PRESIDENTS = [
   ['gordon-b-hinckley', '고든 비 힝클리', 1995, 2008, '「가족: 세상에 전하는 선언문」을 발표했고, 전 세계에 작은 성전을 많이 세웠습니다.', []],
   ['thomas-s-monson', '토마스 에스 몬슨', 2008, 2018, '한 사람 한 사람을 돌보는 봉사의 모범으로 알려졌습니다. 선교사 봉사 나이를 낮췄습니다.', []],
   ['russell-m-nelson', '러셀 엠 넬슨', 2018, 2025, '이스라엘의 집합을 강조하고 가정 중심, 교회 지원의 복음 학습을 시작했습니다. 2025년 9월 별세했습니다.', []],
-  ['dallin-h-oaks', '댈린 에이치 옥스', 2025, null, '2025년 10월 14일 교회의 제18대 회장으로 성별되었습니다.', []],
+  ['dallin-h-oaks', '댈린 에이치 옥스', 2025, null, '유타 주 대법관과 브리검 영 대학교 총장을 지냈고, 1984년 사도로 부름받았습니다. 2025년 10월 14일 제18대 회장으로 성별되어 일요일 모임 일정을 개편하고 자매 선교사 봉사 나이를 18세로 낮췄습니다.', []],
 ].map(([id, name, from, to, summary, refs]) => ({ id, name, era: 'restoration', role: 'prophet', lane: 'main', from, to, approx: false, summary, refs,
   ...(id === 'brigham-young' && { at: 1847.9 }) })); // after the July 1847 arrival in the valley
 
