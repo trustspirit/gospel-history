@@ -89,3 +89,11 @@ export function eraTicks(era, maxTicks = 5) {
   }
   return [era.from];
 }
+
+// What an address names: '#restoration' an era, '#person=nephi' a person or event on the map. Anything else is null.
+export function targetOf(hash, peopleById, erasById) {
+  const id = hash.replace(/^#/, '');
+  if (Object.hasOwn(erasById, id)) return { era: id };
+  const person = id.match(/^person=(.+)$/)?.[1];
+  return person && Object.hasOwn(peopleById, person) ? { person } : null;
+}

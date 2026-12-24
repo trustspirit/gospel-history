@@ -1,7 +1,7 @@
 import { ERAS } from '../data/eras.js';
 import { PEOPLE } from '../data/people.js';
 import { WORLD } from '../data/world.js';
-import { formatYear } from './model.js';
+import { formatYear, targetOf } from './model.js';
 import { layoutMap, placeWorld, yearToY, worldZoneCounts, ticksFrom } from './layout.js';
 import { renderMap } from './map.js';
 import { mountTime } from './time.js';
@@ -73,6 +73,7 @@ ui.stats = { panel: createStatsPanel(document.getElementById('stats-panel'), red
 
 let time = null;
 let builtFor = 0;
+let stationY = {};
 const TICKS = ticksFrom(EVENTS, PEOPLE);
 
 function build() {
@@ -114,6 +115,7 @@ function build() {
     }));
   } else colEl.replaceChildren();
 
+  stationY = Object.fromEntries(map.stations.map((st) => [st.id, st.y]));
   time?.destroy?.();
   time = mountTime({ mapEl, map, drawn, world: WORLD, ui, reducedMotion });
   // Rebuilt (rotation, late font): stay on the same year rather than the same pixel.
@@ -151,8 +153,14 @@ mapEl.addEventListener('click', (e) => {
 });
 
 function goHash(smooth) {
-  const id = location.hash.slice(1);
-  if (id && (erasById[id])) time.jumpToZone(id, smooth);
+  const to = targetOf(location.hash, peopleById, erasById);
+  if (to?.era) time.jumpToZone(to.era, smooth);
+  if (to?.person) {
+    time.stop();
+    dismissCoach();
+    if (stationY[to.person] != null) time.scrollToY(stationY[to.person]);
+    sheet.open(to.person);
+  }
 }
 ui.links.forEach((a) => a.addEventListener('click', (e) => {
   e.preventDefault();
@@ -167,3 +175,5 @@ document.addEventListener('click', (e) => {
   goHash(true);
 });
 if (location.hash) requestAnimationFrame(() => goHash(false));
+// The address was changed by hand, by Back, or by a page that shows this one in a frame.
+addEventListener('hashchange', () => goHash(false));

@@ -12,6 +12,9 @@ This is a personal study aid made for ward members of The Church of Jesus Christ
 - Tap a station (person) for a summary, key events, scripture links and, for Church presidents, Church statistics. A regional statistics table is available in the modern era.
 - On phones the bottom dock shows world events from the same years; on wide screens they sit beside the map, aligned by year.
 
+## Links
+`#<era id>` (`#restoration`, `#bom`) goes to an era. `#person=<id>` (`#person=nephi`, `#person=brigham-young`) goes to a person or event on the map and opens its sheet; the ids are in `data/people.js`.
+
 ## Editing content
 All content lives in `data/`:
 

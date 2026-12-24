@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatYear, formatRange, validate, groupByEra, eraTicks } from '../js/model.js';
+import { formatYear, formatRange, validate, groupByEra, eraTicks, targetOf } from '../js/model.js';
 
 const URL_OK = 'https://www.churchofjesuschrist.org/study/scriptures/ot/gen/12?lang=kor';
 
@@ -78,4 +78,17 @@ test('sourceLabel gives short readable names for every stats source', async () =
   assert.equal(sourceLabel('https://www.thechurchnews.com/temples/2025/09/30/by-the-numbers/'), 'Church News (2025)');
   const urls = [...Object.values(STATS).flatMap((s) => s.sources ?? []), ...(REGIONS.sources ?? []), ...REGIONS.rows.flatMap((r) => r.sources ?? [])];
   for (const u of urls) { const l = sourceLabel(u); assert.ok(l && l.length <= 40 && !l.startsWith('http'), `${u} → ${l}`); }
+});
+
+test('targetOf reads an era or a person from the address', () => {
+  const people = { nephi: { id: 'nephi' }, bom: { id: 'bom' } };
+  const eras = { restoration: { id: 'restoration' }, bom: { id: 'bom' } };
+  const at = (hash) => targetOf(hash, people, eras);
+  assert.deepEqual(at('#restoration'), { era: 'restoration' });
+  assert.deepEqual(at('#person=nephi'), { person: 'nephi' });
+  assert.deepEqual(at('#bom'), { era: 'bom' });
+  assert.deepEqual(at('#person=bom'), { person: 'bom' });
+  for (const none of ['', '#', '#nephi', '#person=', '#person=nobody', '#person=constructor', '#constructor', '#person=%E0%A4%A', '#stats']) {
+    assert.equal(at(none), null, none);
+  }
 });
