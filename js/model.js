@@ -97,3 +97,11 @@ export function targetOf(hash, peopleById, erasById) {
   const person = id.match(/^person=(.+)$/)?.[1];
   return person && Object.hasOwn(peopleById, person) ? { person } : null;
 }
+
+// Where the reader is, for a page that shows this one in a frame and opens it there again (js/host.js): the open person,
+// else the year under the playhead, else ('') the beginning.
+export const placeHash = ({ person, year }) => (person ? `#person=${person}` : year == null ? '' : `#at=${year}`);
+export const yearIn = (hash) => {
+  const year = hash.match(/^#at=(-?\d{1,4})$/)?.[1];
+  return year ? Number(year) : null;
+};

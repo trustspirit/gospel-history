@@ -1,7 +1,7 @@
 import { ERAS } from '../data/eras.js';
 import { PEOPLE } from '../data/people.js';
 import { WORLD } from '../data/world.js';
-import { formatYear, targetOf } from './model.js';
+import { formatYear, targetOf, placeHash, yearIn } from './model.js';
 import { layoutMap, placeWorld, yearToY, worldZoneCounts, ticksFrom } from './layout.js';
 import { renderMap } from './map.js';
 import { mountTime } from './time.js';
@@ -11,7 +11,7 @@ import { EVENTS } from '../data/events.js';
 import { ATLAS_URL } from '../data/atlas.js';
 import { handLinksToHost, isFramed } from './host.js';
 
-handLinksToHost(window, ATLAS_URL);
+const sayPlace = handLinksToHost(window, ATLAS_URL);
 
 // Statistics are optional: the map still works if the file is missing.
 const { STATS = {}, REGIONS = null } = await import('../data/stats.js').catch(() => ({}));
@@ -64,6 +64,7 @@ const peopleById = Object.fromEntries(PEOPLE.map((p) => [p.id, p]));
 const erasById = Object.fromEntries(ERAS.map((e) => [e.id, e]));
 const openRegions = () => { time?.stop(); sheet.openWith(regionSection(REGIONS), erasById.restoration.ink); };
 const sheet = createSheet(document.getElementById('sheet'), peopleById, erasById, {
+  onChange: () => moved(),
   onJump: (href) => { history.replaceState(null, '', href); goHash(true); },
   extra: (p) => {
     const frag = document.createDocumentFragment();
@@ -178,6 +179,11 @@ document.addEventListener('click', (e) => {
   history.replaceState(history.state, '', a.getAttribute('href'));
   goHash(true);
 });
+// A page that shows this one in a frame is told where the reader is, and may open it there again.
+const moved = () => sayPlace(() => `${location.origin}${location.pathname}${placeHash({ person: sheet.person(), year: time.isBefore() ? null : time.currentYear() })}`);
+addEventListener('scroll', moved, { passive: true });
+const leftAt = isFramed(window) ? yearIn(location.hash) : null;
+if (leftAt != null) time.scrollToY(yearToY(time.anchors, leftAt));
 if (location.hash) requestAnimationFrame(() => goHash(false));
 // The address was changed by hand, by Back, or by a page that shows this one in a frame.
 addEventListener('hashchange', () => goHash(false));

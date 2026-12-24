@@ -142,6 +142,7 @@ export function mountTime({ mapEl, map, drawn, world, ui, reducedMotion }) {
   update();
   const currentYear = () => yToYear(map.anchors, Math.max(0, Math.min(map.height, nowY())));
   const isInMap = () => nowY() >= 0 && nowY() <= map.height;
+  const isBefore = () => nowY() < 0;
   const scrollToY = (yy) => scrollTo({ top: scrollForY(yy), behavior: 'auto' });
-  return { update, jumpToZone, stop, currentYear, isInMap, scrollToY, destroy: () => { stop(); ac.abort(); } };
+  return { anchors: map.anchors, update, jumpToZone, stop, currentYear, isInMap, isBefore, scrollToY, destroy: () => { stop(); ac.abort(); } };
 }

@@ -4,10 +4,11 @@ import { atlasLinks } from '../data/atlas.js';
 
 const ROLE = { prophet: '선지자', king: '왕', woman: '여성 인물', apostle: '사도', christ: '구주', leader: '지도자', event: '사건' };
 
-export function createSheet(root, peopleById, erasById, { extra, onJump } = {}) {
+export function createSheet(root, peopleById, erasById, { extra, onJump, onChange } = {}) {
   const body = root.querySelector('.sheet-body');
   const panel = root.querySelector('.sheet-panel');
   let opener = null;
+  let shown = null; // the id of the open person
 
   function fill(p) {
     const era = erasById[p.lane === 'bom' ? 'bom' : p.era];
@@ -63,6 +64,7 @@ export function createSheet(root, peopleById, erasById, { extra, onJump } = {}) 
     if (!history.state?.sheet) history.pushState({ sheet: true }, '');
     panel.scrollTop = 0;
     requestAnimationFrame(() => panel.focus());
+    onChange?.();
   }
 
   function open(id) {
@@ -70,6 +72,7 @@ export function createSheet(root, peopleById, erasById, { extra, onJump } = {}) 
     if (!p) return;
     if (root.hidden) opener = document.activeElement;
     fill(p);
+    shown = id;
     show();
   }
 
@@ -79,6 +82,7 @@ export function createSheet(root, peopleById, erasById, { extra, onJump } = {}) 
     root.style.setProperty('--c', color);
     root.classList.remove('is-christ');
     body.replaceChildren(content);
+    shown = null;
     show();
   }
 
@@ -88,6 +92,8 @@ export function createSheet(root, peopleById, erasById, { extra, onJump } = {}) 
     document.body.classList.remove('sheet-open');
     opener?.focus?.({ preventScroll: true });
     if (viaHistory && history.state?.sheet) history.back();
+    shown = null;
+    onChange?.();
   }
 
   root.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) close(); });
@@ -103,5 +109,5 @@ export function createSheet(root, peopleById, erasById, { extra, onJump } = {}) 
   });
   addEventListener('popstate', () => { if (!root.hidden) close(false); });
 
-  return { open, openWith, close };
+  return { open, openWith, close, person: () => shown };
 }

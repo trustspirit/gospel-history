@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatYear, formatRange, validate, groupByEra, eraTicks, targetOf } from '../js/model.js';
+import { formatYear, formatRange, validate, groupByEra, eraTicks, targetOf, placeHash, yearIn } from '../js/model.js';
 
 const URL_OK = 'https://www.churchofjesuschrist.org/study/scriptures/ot/gen/12?lang=kor';
 
@@ -91,4 +91,12 @@ test('targetOf reads an era or a person from the address', () => {
   for (const none of ['', '#', '#nephi', '#person=', '#person=nobody', '#person=constructor', '#constructor', '#person=%E0%A4%A', '#stats']) {
     assert.equal(at(none), null, none);
   }
+});
+
+test('placeHash names where the reader is, and yearIn reads the year again', () => {
+  assert.equal(placeHash({ person: null, year: null }), '');
+  assert.equal(placeHash({ person: null, year: -600 }), '#at=-600');
+  assert.equal(placeHash({ person: 'nephi', year: -600 }), '#person=nephi');
+  for (const year of [-4000, -1, 1, 1830]) assert.equal(yearIn(placeHash({ person: null, year })), year);
+  for (const none of ['', '#', '#person=nephi', '#at=', '#at=x', '#at=1e3', '#at=99999', '#at=1830&x=1', '#restoration']) assert.equal(yearIn(none), null, none);
 });
