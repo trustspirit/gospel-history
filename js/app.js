@@ -9,7 +9,7 @@ import { createSheet } from './sheet.js';
 import { createStatsPanel, statsSection, regionSection } from './stats.js';
 import { EVENTS } from '../data/events.js';
 import { ATLAS_URL } from '../data/atlas.js';
-import { handLinksToHost } from './host.js';
+import { handLinksToHost, isFramed } from './host.js';
 
 handLinksToHost(window, ATLAS_URL);
 
@@ -139,7 +139,7 @@ const COACH_KEY = 'coach-tap-seen';
 const seen = () => { try { return localStorage.getItem(COACH_KEY) === '1'; } catch { return false; } };
 const dismissCoach = () => { coach.hidden = true; try { localStorage.setItem(COACH_KEY, '1'); } catch { /* private mode */ } };
 coach.querySelector('.coach-close').addEventListener('click', dismissCoach);
-if (!seen()) {
+if (!isFramed(window) && !seen()) {
   const watch = () => {
     if (seen() || !time.isInMap()) return;
     coach.hidden = false;
