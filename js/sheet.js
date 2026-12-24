@@ -45,7 +45,7 @@ export function createSheet(root, peopleById, erasById, { extra, onJump } = {}) 
     const more = extra?.(p);
     if (more) body.append(more);
     if (p.link) {
-      const a = add('a', 'sheet-jump', '몰몬경 노선 따라가기 →');
+      const a = add('a', 'sheet-jump', '몰몬경 연대표로 이어 보기 →');
       a.href = `#${p.link}`;
       a.addEventListener('click', (e) => {
         // Close via history (so no stale entry is left), then jump once the back navigation lands.
