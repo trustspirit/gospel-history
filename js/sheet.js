@@ -1,5 +1,6 @@
 // Person detail sheet. Opening pushes a history entry so the phone's back button closes it.
 import { personDate } from './model.js';
+import { atlasLinks } from '../data/atlas.js';
 
 const ROLE = { prophet: '선지자', king: '왕', woman: '여성 인물', apostle: '사도', christ: '구주', leader: '지도자', event: '사건' };
 
@@ -26,6 +27,19 @@ export function createSheet(root, peopleById, erasById, { extra, onJump } = {}) 
         const a = document.createElement('a');
         a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r.label;
         li.append(a); ul.append(li);
+      }
+    }
+    const onMap = atlasLinks(p);
+    if (onMap.length) {
+      const row = add('p', 'sheet-atlas');
+      const lead = document.createElement('span');
+      lead.textContent = '경전 지도에서 발자취 보기';
+      row.append(lead);
+      for (const { name, url } of onMap) {
+        const a = document.createElement('a');
+        a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = name;
+        a.setAttribute('aria-label', `경전 지도에서 ${name}의 발자취 보기`);
+        row.append(a);
       }
     }
     const more = extra?.(p);

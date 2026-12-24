@@ -25,6 +25,7 @@ All content lives in `data/`:
 | `events.js` | Key events per person |
 | `world.js` | World history |
 | `stats.js` | Church statistics by president and by region (with sources) |
+| `atlas.js` | Which people link to [Scripture Atlas](https://trustspirit.github.io/scripture-atlas/), and under which id there |
 
 After editing, run `npm test` to validate the data. `node scripts/export-review.mjs` writes every name, date and summary to `review.md` for proofreading.
 
