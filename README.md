@@ -15,6 +15,8 @@ This is a personal study aid made for ward members of The Church of Jesus Christ
 ## Links
 `#<era id>` (`#restoration`, `#bom`) goes to an era. `#person=<id>` (`#person=nephi`, `#person=brigham-young`) goes to a person or event on the map and opens its sheet; the ids are in `data/people.js`.
 
+A page that shows this site in a frame can keep the links to Scripture Atlas for itself: it posts `{type: 'companion:hello'}` to the frame (which says `companion:ready` when it can listen) and gets `{type: 'companion:open', url}` for each one pressed (`js/host.js`). Everywhere else they open as usual.
+
 ## Editing content
 All content lives in `data/`:
 

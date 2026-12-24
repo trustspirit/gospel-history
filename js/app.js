@@ -8,6 +8,10 @@ import { mountTime } from './time.js';
 import { createSheet } from './sheet.js';
 import { createStatsPanel, statsSection, regionSection } from './stats.js';
 import { EVENTS } from '../data/events.js';
+import { ATLAS_URL } from '../data/atlas.js';
+import { handLinksToHost } from './host.js';
+
+handLinksToHost(window, ATLAS_URL);
 
 // Statistics are optional: the map still works if the file is missing.
 const { STATS = {}, REGIONS = null } = await import('../data/stats.js').catch(() => ({}));

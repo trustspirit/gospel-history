@@ -1,6 +1,6 @@
 // People who are also in Scripture Atlas (https://github.com/trustspirit/scripture-atlas), which shows on a map the
 // places where each one's events happened. Its ids are in its data/people.json; an id retired there keeps working.
-const ATLAS_URL = 'https://trustspirit.github.io/scripture-atlas/';
+export const ATLAS_URL = 'https://trustspirit.github.io/scripture-atlas/';
 
 // The same id in both.
 const SAME_ID = [
